@@ -3,25 +3,15 @@
 // ملف الإعدادات الخاص بالمالك فقط - عدّل القيم هنا عند الحاجة
 // =========================================================================
 window.ONWAY_CONFIG = {
-  // كلمة مرور لوحة المدير مشفرة بـ SHA-256 (الكلمة الافتراضية: ONWAY1945)
-  // لتغييرها: افتح لوحة المدير -> الإعدادات والحماية -> تغيير كلمة المرور وانسخ الكود الجديد هنا
   managerPasswordHash: "2bf84f6e22f96eb8aeac29c130f19e251c2f1e7b2579f2c021b31040418ecb0f",
-
-  // رابط قاعدة بيانات Firebase Realtime Database للمزامنة اللحظية بين كل الموبايلات (اختياري ومجاني 100%)
-  // مثال: "https://onway-cafe-assiut-default-rtdb.firebaseio.com"
-  // لو فاضي "" الموقع هيشتغل محلياً (LocalStorage) فورًا بدون أي إعداد
-  firebaseDbUrl: "",
-
-  // مفتاح حماية إضافي اختياري للمدير لو فعّلت Firebase Rules مخصصة
+  firebaseDbUrl: "https://onway-assiut-default-rtdb.europe-west1.firebasedatabase.app",
   firebaseAuthParam: "",
-
-  // بيانات الكافيه الأساسية
   brandName: "ON WAY",
   brandSub: "Coffee & More · أسيوط",
   slogan: "Always on your way",
   whatsappNumber: "201201111945",
   whatsappDisplay: "+20 120 111 1945",
-  address: "150 شارع النيل، بجوار فندق أسيوطيل – أسيوط",
+  address: "150 شارع النيل، بجوار فندق أسيوتيل – أسيوط",
   socialHandle: "@OnWayCafeAssiut",
   deliveryFee: 15,
   minOrder: 50,
