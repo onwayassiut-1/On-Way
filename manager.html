@@ -56,11 +56,11 @@
           <input id="loginPassword" class="input" type="password" placeholder="أدخل كلمة المرور..." autocomplete="current-password" required>
         </div>
         <div id="loginError" style="color:var(--danger);font-size:13px;font-weight:700;min-height:20px;margin-bottom:10px;"></div>
-        <button id="loginBtn" type="submit" class="btn-primary" style="width:100%;">🔓 دخول لوحة المانيجر</button>
+        <button id="loginBtn" type="submit" class="btn-primary" style="width:100%;">دخول لوحة المانيجر</button>
       </form>
       <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
         <a href="index.html" style="color:var(--brand);font-weight:700;text-decoration:none;">← العودة للموقع</a>
-        <button class="btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="handleThemeToggle()">🌓 المظهر</button>
+        <button class="btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="handleThemeToggle()">تبديل المظهر</button>
       </div>
     </div>
   </section>
@@ -81,10 +81,10 @@
         </div>
 
         <div class="header-actions">
-          <a href="index.html" target="_blank" class="icon-btn" title="معاينة الموقع">🌐 <span class="hide-xs">الموقع</span></a>
-          <button class="icon-btn" onclick="refreshAllData()" title="تحديث البيانات">🔄</button>
-          <button id="themeBtnMgr" class="icon-btn" onclick="handleThemeToggle()" title="المظهر">🌙</button>
-          <button class="icon-btn" style="color:var(--danger);" onclick="handleLogout()" title="تسجيل الخروج">🚪 خروج</button>
+          <a href="index.html" target="_blank" class="icon-btn" title="معاينة الموقع">الموقع</a>
+          <button class="icon-btn" onclick="refreshAllData()" title="تحديث البيانات" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
+          <button id="themeBtnMgr" class="icon-btn" onclick="handleThemeToggle()" title="المظهر" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+          <button class="icon-btn" style="color:var(--danger);" onclick="handleLogout()" title="تسجيل الخروج">خروج</button>
         </div>
       </div>
     </header>
@@ -92,11 +92,11 @@
     <main class="mgr-wrap">
       <!-- Navigation Tabs -->
       <div class="mgr-tabs">
-        <button class="mgr-tab active" data-tab="analytics" onclick="switchTab('analytics')">📊 الإحصائيات والمبيعات</button>
-        <button class="mgr-tab" data-tab="orders" onclick="switchTab('orders')">🧾 الطلبات <span id="newOrdersBadge" class="status-badge st-new" style="display:none;">0</span></button>
-        <button class="mgr-tab" data-tab="menu" onclick="switchTab('menu')">☕ تعديل المنيو والأسعار</button>
-        <button class="mgr-tab" data-tab="promos" onclick="switchTab('promos')">🔥 العروض والكوبونات</button>
-        <button class="mgr-tab" data-tab="settings" onclick="switchTab('settings')">⚙️ الإعدادات والربط والأمان</button>
+        <button class="mgr-tab active" data-tab="analytics" onclick="switchTab('analytics')">الإحصائيات والمبيعات</button>
+        <button class="mgr-tab" data-tab="orders" onclick="switchTab('orders')">الطلبات <span id="newOrdersBadge" class="status-badge st-new" style="display:none;">0</span></button>
+        <button class="mgr-tab" data-tab="menu" onclick="switchTab('menu')">تعديل المنيو والأسعار</button>
+        <button class="mgr-tab" data-tab="promos" onclick="switchTab('promos')">العروض والكوبونات</button>
+        <button class="mgr-tab" data-tab="settings" onclick="switchTab('settings')">الإعدادات والربط والأمان</button>
       </div>
 
       <!-- ==================== TAB 1: ANALYTICS ==================== -->
@@ -109,8 +109,8 @@
             <button class="chip" data-range="all" onclick="setAnalyticsRange('all', this)">كل الأوقات</button>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn-secondary" onclick="openPosModal()">➕ تسجيل طلب كاشير / هاتف</button>
-            <button class="btn-primary" onclick="exportOrdersCSV()">📥 تصدير تقرير Excel (CSV)</button>
+            <button class="btn-secondary" onclick="openPosModal()">+ تسجيل طلب كاشير / هاتف</button>
+            <button class="btn-primary" onclick="exportOrdersCSV()">تصدير تقرير Excel (CSV)</button>
           </div>
         </div>
 
@@ -136,7 +136,7 @@
             <div id="kpiTodayRev" class="kpi-sub">0 ج.م مبيعات اليوم</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">👀 زوار الموقع (الفترة المحددة)</div>
+            <div class="kpi-label">زوار الموقع (الفترة المحددة)</div>
             <div id="kpiVisits" class="kpi-val">0</div>
             <div id="kpiVisitsSub" class="kpi-sub">اليوم: 0 · الإجمالي: 0</div>
           </div>
@@ -145,20 +145,20 @@
         <div class="panel-grid-2">
           <div class="panel-card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-              <h3 style="margin:0;font-size:17px;font-weight:900;">📈 المبيعات اليومية (آخر 7 أيام)</h3>
+              <h3 style="margin:0;font-size:17px;font-weight:900;">المبيعات اليومية (آخر 7 أيام)</h3>
               <span style="font-size:12px;color:var(--text-muted);font-weight:700;">بالجنيه المصري (ج.م)</span>
             </div>
             <canvas id="salesChart" style="width:100%;height:260px;display:block;"></canvas>
           </div>
 
           <div class="panel-card">
-            <h3 style="margin:0 0 12px;font-size:17px;font-weight:900;">🏆 أكثر المشروبات مبيعاً</h3>
+            <h3 style="margin:0 0 12px;font-size:17px;font-weight:900;">أكثر المشروبات مبيعاً</h3>
             <div id="topDrinksList"></div>
           </div>
         </div>
 
         <div class="panel-card">
-          <h3 style="margin:0 0 12px;font-size:17px;font-weight:900;">📂 توزيع المبيعات حسب الأقسام</h3>
+          <h3 style="margin:0 0 12px;font-size:17px;font-weight:900;">توزيع المبيعات حسب الأقسام</h3>
           <div id="catSalesBreakdown"></div>
         </div>
       </section>
@@ -169,15 +169,15 @@
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
             <div class="chips-wrap" id="orderStatusFilters">
               <button class="chip selected" onclick="setOrderFilter('all', this)">الكل</button>
-              <button class="chip" onclick="setOrderFilter('new', this)">🆕 جديد</button>
-              <button class="chip" onclick="setOrderFilter('prep', this)">☕ جاري التحضير</button>
-              <button class="chip" onclick="setOrderFilter('out', this)">🛵 خرج للتوصيل</button>
-              <button class="chip" onclick="setOrderFilter('done', this)">✅ مكتمل</button>
-              <button class="chip" onclick="setOrderFilter('cancel', this)">❌ ملغي</button>
+              <button class="chip" onclick="setOrderFilter('new', this)">جديد</button>
+              <button class="chip" onclick="setOrderFilter('prep', this)">جاري التحضير</button>
+              <button class="chip" onclick="setOrderFilter('out', this)">خرج للتوصيل</button>
+              <button class="chip" onclick="setOrderFilter('done', this)">مكتمل</button>
+              <button class="chip" onclick="setOrderFilter('cancel', this)">ملغي</button>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <input id="orderSearch" class="input" style="width:220px;" placeholder="بحث بالاسم أو الرقم..." oninput="renderOrders()">
-              <button class="btn-primary" onclick="openPosModal()">➕ إضافة طلب يدوي</button>
+              <button class="btn-primary" onclick="openPosModal()">+ إضافة طلب يدوي</button>
             </div>
           </div>
           <div id="ordersListContainer"></div>
@@ -193,8 +193,8 @@
               <select id="mgrMenuCatFilter" class="input" style="max-width:220px;" onchange="renderMenuManager()"></select>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn-secondary" onclick="openAddonsModal()">🧁 تعديل الإضافات (ADDS)</button>
-              <button class="btn-primary" onclick="openItemEditor(null)">➕ إضافة مشروب جديد</button>
+              <button class="btn-secondary" onclick="openAddonsModal()">تعديل الإضافات (ADDS)</button>
+              <button class="btn-primary" onclick="openItemEditor(null)">+ إضافة مشروب جديد</button>
             </div>
           </div>
 
@@ -221,7 +221,7 @@
         <div class="panel-grid-2">
           <!-- Promo Codes Manager -->
           <div class="panel-card">
-            <h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">🎟️ إدارة كوبونات الخصم (Promo Codes)</h3>
+            <h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">إدارة كوبونات الخصم (Promo Codes)</h3>
             <p style="margin:0 0 14px;font-size:12.5px;color:var(--text-muted);font-weight:600;">
               أنشئ أكواد خصم للإعلانات أو لأول طلب، الزبون بيكتبها في السلة والخصم بيتحسب تلقائياً وبيظهرلك عدد مرات الاستخدام.
             </p>
@@ -248,7 +248,7 @@
                 <input id="newCouponMin" class="input" type="number" min="0" value="0" placeholder="0 = بدون حد أدنى">
               </div>
             </div>
-            <button class="btn-primary" style="width:100%;margin-bottom:16px;" onclick="createPromoCoupon()">➕ إنشاء وحفظ كود الخصم</button>
+            <button class="btn-primary" style="width:100%;margin-bottom:16px;" onclick="createPromoCoupon()">+ إنشاء وحفظ كود الخصم</button>
 
             <div style="font-weight:900;font-size:14px;margin-bottom:10px;color:var(--brand-deep);">الأكواد المسجلة حالياً</div>
             <div id="couponsListContainer"></div>
@@ -256,13 +256,13 @@
 
           <!-- Offers & Combos Manager -->
           <div class="panel-card">
-            <h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">🔥 إدارة العروض والكومبو (سعر مشطوب)</h3>
+            <h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">إدارة العروض والكومبو (سعر مشطوب)</h3>
             <p style="margin:0 0 14px;font-size:12.5px;color:var(--text-muted);font-weight:600;">
               أي مشروب عليه خصم أو عرض كومبو بيظهر تلقائياً في <strong>شريط العروض المميز أعلى المنيو</strong> بالسعر القديم مشطوب ونسبة التوفير!
             </p>
 
             <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px;">
-              <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">⚡ خصم سريع على مشروب موجود</div>
+              <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">خصم سريع على مشروب موجود</div>
               <div class="field-group">
                 <label>اختر المشروب</label>
                 <select id="quickOfferSelect" class="input"></select>
@@ -272,12 +272,12 @@
                   <label style="display:block;font-size:12.5px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">السعر الجديد بعد الخصم (ج.م)</label>
                   <input id="quickOfferPrice" class="input" type="number" min="1" placeholder="أقل من السعر الحالي">
                 </div>
-                <button class="btn-primary" style="height:43px;white-space:nowrap;" onclick="applyQuickOffer()">🔥 تفعيل العرض</button>
+                <button class="btn-primary" style="height:43px;white-space:nowrap;" onclick="applyQuickOffer()">تفعيل العرض</button>
               </div>
             </div>
 
             <button class="btn-secondary" style="width:100%;margin-bottom:16px;font-weight:800;" onclick="openNewComboOffer()">
-              ➕ إنشاء عرض كومبو جديد (مثال: عرض الصحاب / عرض الصبح)
+              + إنشاء عرض كومبو جديد (مثال: عرض الصحاب / عرض الصبح)
             </button>
 
             <div style="font-weight:900;font-size:14px;margin-bottom:10px;color:var(--brand-deep);">العروض النشطة حالياً في الموقع</div>
@@ -291,12 +291,12 @@
         <div class="panel-grid-2">
           <!-- Store Info -->
           <div class="panel-card">
-            <h3 style="margin:0 0 14px;font-size:18px;font-weight:900;">🏪 إعدادات المكان والتوصيل</h3>
+            <h3 style="margin:0 0 14px;font-size:18px;font-weight:900;">إعدادات المكان والتوصيل</h3>
             <div class="field-group">
               <label>حالة استقبال الطلبات الآن</label>
               <select id="setStoreOpen" class="input">
-                <option value="true">🟢 مفتوح لاستقبال الطلبات</option>
-                <option value="false">🔴 مغلق مؤقتاً</option>
+                <option value="true">مفتوح لاستقبال الطلبات</option>
+                <option value="false">مغلق مؤقتاً</option>
               </select>
             </div>
             <div class="field-group">
@@ -325,13 +325,13 @@
               <label>العنوان المعروض في الموقع</label>
               <input id="setAddress" class="input">
             </div>
-            <button class="btn-primary" style="width:100%;" onclick="saveStoreSettings()">💾 حفظ إعدادات المكان</button>
+            <button class="btn-primary" style="width:100%;" onclick="saveStoreSettings()">حفظ إعدادات المكان</button>
           </div>
 
           <!-- Cloud Sync & Security -->
           <div>
             <div class="panel-card">
-              <h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">☁️ الربط السحابي المباشر (Firebase – مجاني)</h3>
+              <h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">الربط السحابي المباشر (Firebase – مجاني)</h3>
               <p style="margin:0 0 12px;font-size:13px;color:var(--text-muted);font-weight:600;">
                 لما تربط رابط Firebase Realtime Database هنا، أي تعديل تعمله في الأسعار أو المنيو بيظهر <strong>فوراً</strong> لكل الزباين على موبايلاتهم، وكل طلب زبون بيسمّع <strong>لحظياً</strong> في إحصائياتك!
               </p>
@@ -340,19 +340,19 @@
                 <input id="setFbUrl" class="input" dir="ltr" placeholder="https://your-project-default-rtdb.firebaseio.com">
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="btn-secondary" style="flex:1;" onclick="testAndSaveCloud()">🔌 اختبار وحفظ الربط</button>
-                <button class="btn-primary" style="flex:1;" onclick="pushAllCloud()">☁️ مزامنة الكل الآن</button>
+                <button class="btn-secondary" style="flex:1;" onclick="testAndSaveCloud()">اختبار وحفظ الربط</button>
+                <button class="btn-primary" style="flex:1;" onclick="pushAllCloud()">مزامنة الكل الآن</button>
               </div>
               <div id="cloudTestResult" style="font-size:12.5px;font-weight:700;margin-top:8px;"></div>
             </div>
 
             <div class="panel-card">
-              <h3 style="margin:0 0 10px;font-size:18px;font-weight:900;">🔐 تغيير كلمة مرور المانيجر</h3>
+              <h3 style="margin:0 0 10px;font-size:18px;font-weight:900;">تغيير كلمة مرور المانيجر</h3>
               <div class="field-group">
                 <label>كلمة المرور الجديدة (6 أحرف أو أكثر)</label>
                 <input id="newMgrPass" class="input" type="password" placeholder="اكتب كلمة سر قوية خاصة بك فقط">
               </div>
-              <button class="btn-primary" style="width:100%;" onclick="handleChangePassword()">🛡️ تحديث كلمة المرور</button>
+              <button class="btn-primary" style="width:100%;" onclick="handleChangePassword()">تحديث كلمة المرور</button>
               <div id="pwHashInfo" style="margin-top:8px;font-size:12px;color:var(--text-muted);word-break:break-all;"></div>
             </div>
           </div>
@@ -361,23 +361,23 @@
         <!-- Export Files & QR Code -->
         <div class="panel-grid-2">
           <div class="panel-card">
-            <h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">📦 تصدير ملفات التحديث والنسخ الاحتياطي</h3>
+            <h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">تصدير ملفات التحديث والنسخ الاحتياطي</h3>
             <p style="margin:0 0 12px;font-size:13px;color:var(--text-muted);font-weight:600;">
               تقدر تحمّل ملفات <code>config.js</code> و <code>default-menu.js</code> المحدثة (بأسعارك وباسوردك ورابط Firebase بتاعك) وترفعها على الاستضافة عشان التعديلات تبقى دائمة 100% لكل زائر جديد!
             </p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn-primary" onclick="downloadUpdatedConfigJs()">⬇️ تحميل config.js المحدث</button>
-              <button class="btn-secondary" onclick="downloadUpdatedMenuJs()">⬇️ تحميل default-menu.js المحدث</button>
-              <button class="btn-secondary" onclick="exportFullBackup()">💾 نسخة احتياطية JSON</button>
+              <button class="btn-primary" onclick="downloadUpdatedConfigJs()">تحميل config.js المحدث</button>
+              <button class="btn-secondary" onclick="downloadUpdatedMenuJs()">تحميل default-menu.js المحدث</button>
+              <button class="btn-secondary" onclick="exportFullBackup()">نسخة احتياطية JSON</button>
               <label class="btn-secondary" style="cursor:pointer;">
-                📂 استعادة نسخة JSON
+                استعادة نسخة JSON
                 <input type="file" accept=".json" style="display:none;" onchange="importFullBackup(event)">
               </label>
             </div>
           </div>
 
           <div class="panel-card">
-            <h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">📱 صانع QR Code للإعلانات والترابيزات</h3>
+            <h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">صانع QR Code للإعلانات والترابيزات</h3>
             <p style="margin:0 0 10px;font-size:13px;color:var(--text-muted);font-weight:600;">
               بعد ما ترفع الموقع على لينكك الرسمي، اكتبه هنا واطبع الـ QR Code على الترابيزات والمنشورات.
             </p>
@@ -435,8 +435,8 @@
       </div>
       <div style="display:flex;gap:16px;margin:10px 0 14px;flex-wrap:wrap;font-size:13.5px;font-weight:700;">
         <label><input type="checkbox" id="editAvailable" checked> متاح للطلب</label>
-        <label><input type="checkbox" id="editPopular"> ⭐ الأكثر طلباً</label>
-        <label><input type="checkbox" id="editIsOffer"> 🔥 عرض خاص / كومبو</label>
+        <label><input type="checkbox" id="editPopular"> الأكثر طلباً</label>
+        <label><input type="checkbox" id="editIsOffer"> عرض خاص / كومبو</label>
         <label><input type="checkbox" id="editNeedsFlavor"> اختيار من +30 طعم</label>
         <label><input type="checkbox" id="editNeedsFruits"> ميكس فواكه</label>
       </div>
@@ -450,7 +450,7 @@
         <div id="editPhotoPreview" style="margin-top:8px;"></div>
       </div>
 
-      <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="saveEditedItem()">💾 حفظ المشروب</button>
+      <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="saveEditedItem()">حفظ المشروب</button>
     </div>
   </div>
 
@@ -461,13 +461,13 @@
       <button class="close-x" onclick="closeMgrModals()">✕</button>
     </div>
     <div id="addonsListEditor" style="margin-top:12px;"></div>
-    <button class="btn-primary" style="width:100%;margin-top:12px;" onclick="saveAddonsEditor()">💾 حفظ الإضافات</button>
+    <button class="btn-primary" style="width:100%;margin-top:12px;" onclick="saveAddonsEditor()">حفظ الإضافات</button>
   </div>
 
   <!-- Manual / POS Order Modal -->
   <div id="posModal" class="modal gpu">
     <div class="modal-head">
-      <h3 style="margin:0;font-weight:900;">➕ تسجيل طلب جديد (كاشير / تليفون)</h3>
+      <h3 style="margin:0;font-weight:900;">تسجيل طلب جديد (كاشير / تليفون)</h3>
       <button class="close-x" onclick="closeMgrModals()">✕</button>
     </div>
     <div style="margin-top:12px;">
@@ -478,8 +478,8 @@
       <div class="field-group">
         <label>النوع</label>
         <select id="posMode" class="input">
-          <option value="pickup">🏪 داخل الفرع / تيك أواي</option>
-          <option value="delivery">🛵 توصيل (15 ج.م)</option>
+          <option value="pickup">داخل الفرع / تيك أواي</option>
+          <option value="delivery">توصيل (15 ج.م)</option>
         </select>
       </div>
       <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:10px;">
@@ -491,7 +491,7 @@
         <button class="btn-secondary" style="height:43px;" onclick="addPosLine()">+ أضف</button>
       </div>
       <div id="posLinesBox" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;min-height:48px;margin-bottom:12px;font-size:13px;"></div>
-      <button class="btn-primary" style="width:100%;" onclick="submitPosOrder()">✅ تسجيل الطلب وإضافته للإحصائيات</button>
+      <button class="btn-primary" style="width:100%;" onclick="submitPosOrder()">تسجيل الطلب وإضافته للإحصائيات</button>
     </div>
   </div>
 
@@ -524,7 +524,7 @@
     function handleThemeToggle() {
       const next = ONWAY_STORE.toggleTheme();
       const b = document.getElementById("themeBtnMgr");
-      if (b) b.textContent = next === "dark" ? "☀️" : "🌙";
+      if (b) b.innerHTML = next === "dark" ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>' : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
       renderSalesChart();
     }
 
@@ -583,7 +583,7 @@
       if (!box) return;
       const list = Object.values(COUPONS || {}).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       if (!list.length) {
-        box.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px;font-weight:700;">لا توجد كوبونات خصم بعد — أنشئ أول كود بالأعلى (مثل ONWAY10) 🎟️</div>`;
+        box.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px;font-weight:700;">لا توجد كوبونات خصم بعد — أنشئ أول كود بالأعلى (مثل ONWAY10)</div>`;
       } else {
         box.innerHTML = list.map((c) => {
           const active = c.active !== false;
@@ -593,7 +593,7 @@
           return `
             <div class="coupon-row">
               <div>
-                <span class="coupon-code-pill" onclick="copyCouponCode('${safeCode}')" title="اضغط للنسخ">🎟️ ${safeCode}</span>
+                <span class="coupon-code-pill" onclick="copyCouponCode('${safeCode}')" title="اضغط للنسخ">${safeCode}</span>
                 <div style="font-size:12.5px;font-weight:800;margin-top:5px;">
                   <span style="color:var(--brand);">${desc}</span>${minTxt}
                 </div>
@@ -601,9 +601,9 @@
               </div>
               <div style="display:flex;gap:6px;align-items:center;">
                 <button class="chip ${active ? "selected" : ""}" style="padding:5px 10px;" onclick="toggleCouponActive('${safeCode}')">
-                  ${active ? "✅ شغال" : "⏸️ متوقف"}
+                  ${active ? "شغال" : "متوقف"}
                 </button>
-                <button class="btn-secondary" style="padding:5px 10px;font-size:12px;color:var(--danger);" onclick="deletePromoCoupon('${safeCode}')">🗑️</button>
+                <button class="btn-secondary" style="padding:5px 10px;font-size:12px;color:var(--danger);" onclick="deletePromoCoupon('${safeCode}')">حذف</button>
               </div>
             </div>`;
         }).join("");
@@ -631,7 +631,7 @@
       const offBox = document.getElementById("activeOffersList");
       const offers = (MENU_DATA.items || []).filter((i) => (Number(i.oldPrice || 0) > Number(i.price || 0)) || i.isOffer === true || i.cat === "offers");
       if (!offers.length) {
-        offBox.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px;font-weight:700;">لا توجد عروض نشطة حالياً — فعّل خصم على مشروب أو أنشئ كومبو جديد 🔥</div>`;
+        offBox.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px;font-weight:700;">لا توجد عروض نشطة حالياً — فعّل خصم على مشروب أو أنشئ كومبو جديد</div>`;
       } else {
         offBox.innerHTML = offers.map((i) => {
           const oldP = Number(i.oldPrice || 0);
@@ -641,7 +641,7 @@
           return `
             <div class="offer-mgr-row">
               <div>
-                <div style="font-weight:900;font-size:14px;">🔥 ${i.nameAr}</div>
+                <div style="font-weight:900;font-size:14px;">${i.nameAr}</div>
                 <div style="font-size:12.5px;font-weight:800;margin-top:2px;">
                   ${hasDisc ? `<del style="color:var(--text-muted);margin-left:6px;">${oldP} ج.م</del>` : ""}
                   <span style="color:var(--brand);">${curP} ج.م</span>
@@ -649,8 +649,8 @@
                 </div>
               </div>
               <div style="display:flex;gap:6px;">
-                <button class="btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="openItemEditor(${i.id})">✏️ تعديل</button>
-                <button class="btn-secondary" style="padding:5px 10px;font-size:12px;color:var(--danger);" onclick="endOfferItem(${i.id})">❌ إنهاء العرض</button>
+                <button class="btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="openItemEditor(${i.id})">تعديل</button>
+                <button class="btn-secondary" style="padding:5px 10px;font-size:12px;color:var(--danger);" onclick="endOfferItem(${i.id})">إنهاء العرض</button>
               </div>
             </div>`;
         }).join("");
@@ -686,12 +686,12 @@
       valEl.value = "";
       minEl.value = "0";
       renderPromosTab();
-      showToast(`تم تفعيل كود الخصم ${code} بنجاح 🎟️`);
+      showToast(`تم تفعيل كود الخصم ${code} بنجاح`);
     }
 
     function copyCouponCode(code) {
       navigator.clipboard.writeText(code).then(
-        () => showToast(`تم نسخ الكود ${code} 📋`),
+        () => showToast(`تم نسخ الكود ${code}`),
         () => showToast(code)
       );
     }
@@ -701,7 +701,7 @@
       COUPONS[code].active = COUPONS[code].active === false ? true : false;
       await saveCouponsData();
       renderPromosTab();
-      showToast(COUPONS[code].active ? `تم تشغيل الكود ${code} ✅` : `تم إيقاف الكود ${code} مؤقتاً`);
+      showToast(COUPONS[code].active ? `تم تشغيل الكود ${code}` : `تم إيقاف الكود ${code} مؤقتاً`);
     }
 
     async function deletePromoCoupon(code) {
@@ -738,12 +738,12 @@
       document.getElementById("quickOfferPrice").value = "";
       renderPromosTab();
       renderMenuManager();
-      showToast(`تم تفعيل العرض على "${item.nameAr}" 🔥`);
+      showToast(`تم تفعيل العرض على "${item.nameAr}"`);
     }
 
     function openNewComboOffer() {
       openItemEditor(null);
-      document.getElementById("itemModalTitle").textContent = "🔥 إنشاء عرض كومبو جديد";
+      document.getElementById("itemModalTitle").textContent = "إنشاء عرض كومبو جديد";
       document.getElementById("editCat").value = "offers";
       document.getElementById("editIsOffer").checked = true;
       document.getElementById("editOldPrice").value = 150;
@@ -780,7 +780,7 @@
       populateMenuCatFilter();
       renderPromosTab();
       renderMenuManager();
-      showToast("تم إنهاء العرض بنجاح ✅");
+      showToast("تم إنهاء العرض بنجاح");
     }
 
     function updateVisitsKPI() {
@@ -831,7 +831,7 @@
       btn.textContent = "جاري التحقق...";
       const ok = await ONWAY_STORE.verifyManagerPassword(pw);
       btn.disabled = false;
-      btn.textContent = "🔓 دخول لوحة المانيجر";
+      btn.textContent = "دخول لوحة المانيجر";
 
       if (ok) {
         LOGIN_FAILS = 0;
@@ -874,7 +874,7 @@
     async function refreshAllData() {
       const cfg = ONWAY_STORE.getCloudConfig();
       const lbl = document.getElementById("cloudStatusLabel");
-      lbl.textContent = cfg.firebaseDbUrl ? "☁️ متصل بقاعدة البيانات السحابية" : "💾 وضع محلي (اربط Firebase للمزامنة بين الأجهزة)";
+      lbl.textContent = cfg.firebaseDbUrl ? "متصل بقاعدة البيانات السحابية" : "وضع محلي (اربط Firebase للمزامنة بين الأجهزة)";
 
       const [s, m, o] = await Promise.all([
         ONWAY_STORE.loadSettings(),
@@ -964,7 +964,7 @@
       const topArr = Object.values(drinkMap).sort((a, b) => b.qty - a.qty).slice(0, 7);
       const topEl = document.getElementById("topDrinksList");
       if (!topArr.length) {
-        topEl.innerHTML = `<div style="color:var(--text-muted);font-size:13.5px;padding:18px 0;text-align:center;">لا توجد مبيعات في هذه الفترة بعد ☕</div>`;
+        topEl.innerHTML = `<div style="color:var(--text-muted);font-size:13.5px;padding:18px 0;text-align:center;">لا توجد مبيعات في هذه الفترة بعد</div>`;
       } else {
         const maxQ = topArr[0].qty || 1;
         topEl.innerHTML = topArr.map((d, idx) => `
@@ -987,7 +987,7 @@
         catEl.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;">` +
           catArr.map((c) => {
             const catMeta = (MENU_DATA.categories || []).find((x) => x.id === c.id);
-            const name = catMeta ? `${catMeta.icon} ${catMeta.nameAr}` : c.id;
+            const name = catMeta ? catMeta.nameAr : c.id;
             const pct = Math.round((c.rev / totalCatRev) * 100);
             return `
               <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;">
@@ -1089,7 +1089,7 @@
       });
       const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
       downloadBlob(csv, `ONWAY-Orders-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8;");
-      showToast("تم تصدير تقرير Excel بنجاح 📥");
+      showToast("تم تصدير تقرير Excel بنجاح");
     }
 
     // ---- ORDERS MANAGEMENT ----
@@ -1111,11 +1111,11 @@
       const q = (document.getElementById("orderSearch").value || "").trim().toLowerCase();
       const box = document.getElementById("ordersListContainer");
       const stMap = {
-        new: { label: "🆕 جديد", cls: "st-new" },
-        prep: { label: "☕ جاري التحضير", cls: "st-prep" },
-        out: { label: "🛵 خرج للتوصيل", cls: "st-out" },
-        done: { label: "✅ مكتمل", cls: "st-done" },
-        cancel: { label: "❌ ملغي", cls: "st-cancel" },
+        new: { label: "جديد", cls: "st-new" },
+        prep: { label: "جاري التحضير", cls: "st-prep" },
+        out: { label: "خرج للتوصيل", cls: "st-out" },
+        done: { label: "مكتمل", cls: "st-done" },
+        cancel: { label: "ملغي", cls: "st-cancel" },
       };
 
       const list = ORDERS.filter((o) => {
@@ -1143,18 +1143,18 @@
               <div>
                 <strong style="font-size:16px;color:var(--brand-deep);">#${o.orderCode}</strong>
                 <span class="status-badge ${st.cls}" style="margin-right:6px;">${st.label}</span>
-                <span style="font-size:12px;color:var(--text-muted);margin-right:6px;">${o.mode === "delivery" ? "🛵 توصيل" : "🏪 استلام"} · ${dt}</span>
+                <span style="font-size:12px;color:var(--text-muted);margin-right:6px;">${o.mode === "delivery" ? "توصيل" : "استلام"} · ${dt}</span>
               </div>
               <div style="font-size:18px;font-weight:900;color:var(--brand);">${o.total} ج.م</div>
             </div>
 
             <div style="font-size:13.5px;margin-bottom:8px;">
-              <strong>👤 ${o.customerName || "عميل"}</strong>
+              <strong>${o.customerName || "عميل"}</strong>
               ${o.customerPhone ? ` · <a href="tel:${o.customerPhone}" style="color:var(--brand);font-weight:700;">${o.customerPhone}</a>` : ""}
-              ${waPhone ? ` · <a href="https://wa.me/${waPhone}?text=${encodeURIComponent("أهلاً بك من ON WAY أسيوط! تم تأكيد طلبك رقم #" + o.orderCode)}" target="_blank" style="color:var(--success);font-weight:800;text-decoration:none;">💬 تأكيد واتساب</a>` : ""}
-              <div style="color:var(--text-muted);font-size:12.5px;margin-top:2px;">📍 ${o.customerAddress || ""}</div>
-              ${o.couponCode && Number(o.discount || 0) > 0 ? `<div style="color:var(--success);font-size:12.5px;font-weight:800;">🎟️ كوبون خصم: ${o.couponCode} (-${o.discount} ج.م)</div>` : ""}
-              ${o.notes ? `<div style="color:var(--warning);font-size:12.5px;font-weight:700;">📝 ملاحظات: ${o.notes}</div>` : ""}
+              ${waPhone ? ` · <a href="https://wa.me/${waPhone}?text=${encodeURIComponent("أهلاً بك من ON WAY أسيوط! تم تأكيد طلبك رقم #" + o.orderCode)}" target="_blank" style="color:var(--success);font-weight:800;text-decoration:none;">تأكيد واتساب</a>` : ""}
+              <div style="color:var(--text-muted);font-size:12.5px;margin-top:2px;">العنوان: ${o.customerAddress || "—"}</div>
+              ${o.couponCode && Number(o.discount || 0) > 0 ? `<div style="color:var(--success);font-size:12.5px;font-weight:800;">كوبون خصم: ${o.couponCode} (-${o.discount} ج.م)</div>` : ""}
+              ${o.notes ? `<div style="color:var(--warning);font-size:12.5px;font-weight:700;">ملاحظات: ${o.notes}</div>` : ""}
             </div>
 
             <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px;">
@@ -1163,12 +1163,12 @@
 
             <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;">
               <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                <button class="chip ${o.status === "prep" ? "selected" : ""}" onclick="changeOrderSt('${o.orderCode}','prep')">☕ تحضير</button>
-                <button class="chip ${o.status === "out" ? "selected" : ""}" onclick="changeOrderSt('${o.orderCode}','out')">🛵 توصيل</button>
-                <button class="chip ${o.status === "done" ? "selected" : ""}" onclick="changeOrderSt('${o.orderCode}','done')">✅ مكتمل</button>
-                <button class="chip ${o.status === "cancel" ? "selected" : ""}" onclick="changeOrderSt('${o.orderCode}','cancel')">❌ إلغاء</button>
+                <button class="chip ${o.status === "prep" ? "selected" : ""}" onclick="changeOrderSt('${o.orderCode}','prep')">تحضير</button>
+                <button class="chip ${o.status === "out" ? "selected" : ""}" onclick="changeOrderSt('${o.orderCode}','out')">توصيل</button>
+                <button class="chip ${o.status === "done" ? "selected" : ""}" onclick="changeOrderSt('${o.orderCode}','done')">مكتمل</button>
+                <button class="chip ${o.status === "cancel" ? "selected" : ""}" onclick="changeOrderSt('${o.orderCode}','cancel')">إلغاء</button>
               </div>
-              <button class="btn-secondary" style="padding:5px 10px;font-size:12px;color:var(--danger);" onclick="removeOrder('${o.orderCode}')">🗑️ حذف</button>
+              <button class="btn-secondary" style="padding:5px 10px;font-size:12px;color:var(--danger);" onclick="removeOrder('${o.orderCode}')">حذف</button>
             </div>
           </div>`;
       }).join("");
@@ -1179,7 +1179,7 @@
       updateNewOrdersBadge();
       renderOrders();
       renderAnalytics();
-      showToast("تم تحديث حالة الطلب ✅");
+      showToast("تم تحديث حالة الطلب");
     }
 
     async function removeOrder(code) {
@@ -1246,7 +1246,7 @@
       updateNewOrdersBadge();
       renderOrders();
       renderAnalytics();
-      showToast("تم تسجيل الطلب وإضافته للإحصائيات ✅");
+      showToast("تم تسجيل الطلب وإضافته للإحصائيات");
     }
 
     // ---- MENU MANAGER ----
@@ -1254,10 +1254,10 @@
       const sel = document.getElementById("mgrMenuCatFilter");
       const editCat = document.getElementById("editCat");
       sel.innerHTML = `<option value="all">كل الأقسام (${MENU_DATA.items.length})</option>` +
-        MENU_DATA.categories.map((c) => `<option value="${c.id}">${c.icon} ${c.nameAr}</option>`).join("");
+        MENU_DATA.categories.map((c) => `<option value="${c.id}">${c.nameAr}</option>`).join("");
       const hasOffersCat = MENU_DATA.categories.some((c) => c.id === "offers");
-      editCat.innerHTML = (hasOffersCat ? "" : `<option value="offers">🔥 عروض وكومبو</option>`) +
-        MENU_DATA.categories.map((c) => `<option value="${c.id}">${c.icon} ${c.nameAr}</option>`).join("");
+      editCat.innerHTML = (hasOffersCat ? "" : `<option value="offers">عروض وكومبو</option>`) +
+        MENU_DATA.categories.map((c) => `<option value="${c.id}">${c.nameAr}</option>`).join("");
     }
 
     function renderMenuManager() {
@@ -1276,29 +1276,29 @@
         const avail = i.available !== false;
         const thumb = i.image
           ? `<img src="${i.image}" style="width:44px;height:44px;object-fit:cover;border-radius:10px;border:1px solid var(--border);">`
-          : `<div style="width:44px;height:44px;border-radius:10px;background:var(--bg-soft);display:grid;place-items:center;font-size:19px;">${cat ? cat.icon : "☕"}</div>`;
+          : `<div style="width:44px;height:44px;border-radius:10px;background:var(--bg-soft);border:1px solid var(--border);display:grid;place-items:center;font-size:11px;font-weight:900;color:var(--brand);">OW</div>`;
         return `
           <tr>
             <td>${thumb}</td>
             <td>
-              <strong>${i.nameAr}</strong> ${i.popular ? "⭐" : ""}
+              <strong>${i.nameAr}</strong> ${i.popular ? `<span style="font-size:11px;color:var(--brand);font-weight:800;margin-right:4px;">(مميز)</span>` : ""}
               <div style="font-size:11.5px;color:var(--text-muted);">${i.nameEn || ""}</div>
             </td>
             <td>${cat ? cat.nameAr : i.cat}</td>
             <td>
               <input type="number" class="input" style="width:88px;padding:6px 8px;" value="${i.price}" onchange="quickUpdatePrice(${i.id}, this.value)">
-              ${Number(i.oldPrice || 0) > Number(i.price || 0) ? `<div style="font-size:11px;color:var(--danger);margin-top:2px;font-weight:800;">🔥 كان <del>${i.oldPrice}</del> ج.م</div>` : ""}
+              ${Number(i.oldPrice || 0) > Number(i.price || 0) ? `<div style="font-size:11px;color:var(--danger);margin-top:2px;font-weight:800;">كان <del>${i.oldPrice}</del> ج.م</div>` : ""}
               ${i.sizes && i.sizes.length ? `<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">متعدد الأحجام</div>` : ""}
             </td>
             <td>
               <button class="chip ${avail ? "selected" : ""}" style="padding:5px 10px;" onclick="toggleItemAvail(${i.id})">
-                ${avail ? "✅ متاح" : "⛔ نفد"}
+                ${avail ? "متاح" : "نفد"}
               </button>
             </td>
             <td>
               <div style="display:flex;gap:6px;">
-                <button class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="openItemEditor(${i.id})">✏️ تعديل</button>
-                <button class="btn-secondary" style="padding:6px 10px;font-size:12px;color:var(--danger);" onclick="deleteMenuItem(${i.id})">🗑️</button>
+                <button class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="openItemEditor(${i.id})">تعديل</button>
+                <button class="btn-secondary" style="padding:6px 10px;font-size:12px;color:var(--danger);" onclick="deleteMenuItem(${i.id})">حذف</button>
               </div>
             </td>
           </tr>`;
@@ -1310,7 +1310,7 @@
       if (!item) return;
       item.price = Math.max(0, Number(val || 0));
       await ONWAY_STORE.saveMenu(MENU_DATA);
-      showToast(`تم تعديل سعر "${item.nameAr}" إلى ${item.price} ج.م ✅`);
+      showToast(`تم تعديل سعر "${item.nameAr}" إلى ${item.price} ج.م`);
     }
 
     async function toggleItemAvail(id) {
@@ -1319,7 +1319,7 @@
       item.available = item.available === false ? true : false;
       await ONWAY_STORE.saveMenu(MENU_DATA);
       renderMenuManager();
-      showToast(item.available ? `تم تفعيل "${item.nameAr}" ✅` : `تم إخفاء "${item.nameAr}" مؤقتاً`);
+      showToast(item.available ? `تم تفعيل "${item.nameAr}"` : `تم إخفاء "${item.nameAr}" مؤقتاً`);
     }
 
     function openItemEditor(id) {
@@ -1396,7 +1396,7 @@
           id: "offers",
           nameAr: "عروض وكومبو",
           nameEn: "Offers & Combos",
-          icon: "🔥",
+          icon: "",
           slogan: "وفّر أكتر مع عروض ON WAY"
         });
       }
@@ -1443,7 +1443,7 @@
       populateMenuCatFilter();
       renderMenuManager();
       renderPromosTab();
-      showToast("تم حفظ التعديل وتحديث المنيو ✅");
+      showToast("تم حفظ التعديل وتحديث المنيو");
     }
 
     async function deleteMenuItem(id) {
@@ -1479,7 +1479,7 @@
       });
       await ONWAY_STORE.saveMenu(MENU_DATA);
       closeMgrModals();
-      showToast("تم حفظ أسعار الإضافات ✅");
+      showToast("تم حفظ أسعار الإضافات");
     }
 
     // ---- SETTINGS, CLOUD & SECURITY ----
@@ -1508,7 +1508,7 @@
         whatsappNumber: document.getElementById("setWaNum").value.replace(/\D/g, ""),
         address: document.getElementById("setAddress").value.trim(),
       });
-      showToast("تم حفظ إعدادات المكان بنجاح ✅");
+      showToast("تم حفظ إعدادات المكان بنجاح");
     }
 
     async function testAndSaveCloud() {
@@ -1531,7 +1531,7 @@
       try {
         await ONWAY_STORE.pushAllToCloud();
         await saveCouponsData();
-        showToast("تمت مزامنة المنيو والكوبونات والإعدادات على السحابة ✅");
+        showToast("تمت مزامنة المنيو والكوبونات والإعدادات على السحابة");
       } catch (e) {
         showToast("فشلت المزامنة — تأكد من اتصال الإنترنت وإعدادات Firebase");
       }
@@ -1543,8 +1543,8 @@
       const hash = await ONWAY_STORE.changeManagerPassword(p);
       document.getElementById("newMgrPass").value = "";
       document.getElementById("pwHashInfo").innerHTML =
-        `✅ تم تحديث كلمة المرور بنجاح! لو مش رابط Firebase، اضغط "تحميل config.js المحدث" بالأسفل وارفعه مكان الملف القديم.<br><strong>SHA-256:</strong> <code>${hash}</code>`;
-      showToast("تم تغيير كلمة مرور المانيجر ✅");
+        `تم تحديث كلمة المرور بنجاح! لو مش رابط Firebase، اضغط "تحميل config.js المحدث" بالأسفل وارفعه مكان الملف القديم.<br><strong>SHA-256:</strong> <code>${hash}</code>`;
+      showToast("تم تغيير كلمة مرور المانيجر");
     }
 
     // ---- EXPORTS & QR ----
@@ -1566,19 +1566,19 @@
       });
       const text = `// ON WAY Updated Owner Configuration\nwindow.ONWAY_CONFIG = ${JSON.stringify(out, null, 2)};\n`;
       downloadBlob(text, "config.js", "application/javascript;charset=utf-8");
-      showToast("تم تحميل config.js المحدث ⬇️");
+      showToast("تم تحميل config.js المحدث");
     }
 
     function downloadUpdatedMenuJs() {
       const text = `// ON WAY Updated Menu Database\nwindow.ONWAY_DEFAULT_MENU = ${JSON.stringify(MENU_DATA, null, 2)};\n`;
       downloadBlob(text, "default-menu.js", "application/javascript;charset=utf-8");
-      showToast("تم تحميل default-menu.js المحدث ⬇️");
+      showToast("تم تحميل default-menu.js المحدث");
     }
 
     function exportFullBackup() {
       const backup = { exportedAt: new Date().toISOString(), settings: SETTINGS, menu: MENU_DATA, orders: ORDERS, coupons: COUPONS };
       downloadBlob(JSON.stringify(backup, null, 2), `onway-backup-${new Date().toISOString().slice(0, 10)}.json`, "application/json");
-      showToast("تم تحميل النسخة الاحتياطية 💾");
+      showToast("تم تحميل النسخة الاحتياطية");
     }
 
     function importFullBackup(e) {
@@ -1593,7 +1593,7 @@
           if (Array.isArray(data.orders)) localStorage.setItem("onway_pro_orders_v2", JSON.stringify(data.orders));
           if (data.coupons && typeof data.coupons === "object") { COUPONS = data.coupons; await saveCouponsData(); }
           await refreshAllData();
-          showToast("تمت استعادة النسخة الاحتياطية بنجاح ✅");
+          showToast("تمت استعادة النسخة الاحتياطية بنجاح");
         } catch (_) {
           showToast("ملف النسخة الاحتياطية غير صالح");
         }
@@ -1612,7 +1612,7 @@
           <div style="margin-top:8px;color:#5c4034;font-weight:900;font-size:13px;">امسح الكود واطلب أونلاين · ON WAY</div>
         </div>
         <div style="margin-top:10px;">
-          <a href="${qrSrc}" target="_blank" class="btn-secondary" style="text-decoration:none;">⬇️ فتح / طباعة الـ QR بجودة عالية</a>
+          <a href="${qrSrc}" target="_blank" class="btn-secondary" style="text-decoration:none;">فتح / طباعة الـ QR بجودة عالية</a>
         </div>`;
     }
 
@@ -1627,7 +1627,7 @@
     (function initMgr() {
       const th = ONWAY_STORE.initTheme();
       const b = document.getElementById("themeBtnMgr");
-      if (b) b.textContent = th === "dark" ? "☀️" : "🌙";
+      if (b) b.innerHTML = th === "dark" ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>' : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
       if (ONWAY_STORE.isManagerAuthenticated()) {
         enterDashboard();
       }
