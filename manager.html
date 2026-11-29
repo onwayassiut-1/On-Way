@@ -10,6 +10,35 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    .coupon-row, .offer-mgr-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+    }
+    .coupon-code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(196,131,62,0.16);
+      color: var(--brand-deep);
+      border: 1px dashed var(--brand);
+      font-weight: 900;
+      font-size: 14px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+    }
+    [data-theme="dark"] .coupon-code-pill { color: #f6efe8; }
+  </style>
 </head>
 <body>
   <!-- LOGIN GATE (Manager Only - ON WAY) -->
@@ -66,6 +95,7 @@
         <button class="mgr-tab active" data-tab="analytics" onclick="switchTab('analytics')">📊 الإحصائيات والمبيعات</button>
         <button class="mgr-tab" data-tab="orders" onclick="switchTab('orders')">🧾 الطلبات <span id="newOrdersBadge" class="status-badge st-new" style="display:none;">0</span></button>
         <button class="mgr-tab" data-tab="menu" onclick="switchTab('menu')">☕ تعديل المنيو والأسعار</button>
+        <button class="mgr-tab" data-tab="promos" onclick="switchTab('promos')">🔥 العروض والكوبونات</button>
         <button class="mgr-tab" data-tab="settings" onclick="switchTab('settings')">⚙️ الإعدادات والربط والأمان</button>
       </div>
 
@@ -182,6 +212,76 @@
               </thead>
               <tbody id="mgrMenuTableBody"></tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3.5: PROMOS & OFFERS ==================== -->
+      <section id="tab_promos" class="mgr-section" style="display:none;">
+        <div class="panel-grid-2">
+          <!-- Promo Codes Manager -->
+          <div class="panel-card">
+            <h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">🎟️ إدارة كوبونات الخصم (Promo Codes)</h3>
+            <p style="margin:0 0 14px;font-size:12.5px;color:var(--text-muted);font-weight:600;">
+              أنشئ أكواد خصم للإعلانات أو لأول طلب، الزبون بيكتبها في السلة والخصم بيتحسب تلقائياً وبيظهرلك عدد مرات الاستخدام.
+            </p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="field-group">
+                <label>كود الخصم (إنجليزي بدون مسافات) *</label>
+                <input id="newCouponCode" class="input" dir="ltr" placeholder="مثال: ONWAY10" style="text-transform:uppercase;">
+              </div>
+              <div class="field-group">
+                <label>نوع الخصم</label>
+                <select id="newCouponType" class="input">
+                  <option value="percent">نسبة مئوية (%)</option>
+                  <option value="fixed">مبلغ ثابت (ج.م)</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="field-group">
+                <label>قيمة الخصم *</label>
+                <input id="newCouponValue" class="input" type="number" min="1" placeholder="مثال: 10 أو 15">
+              </div>
+              <div class="field-group">
+                <label>الحد الأدنى للطلب (ج.م)</label>
+                <input id="newCouponMin" class="input" type="number" min="0" value="0" placeholder="0 = بدون حد أدنى">
+              </div>
+            </div>
+            <button class="btn-primary" style="width:100%;margin-bottom:16px;" onclick="createPromoCoupon()">➕ إنشاء وحفظ كود الخصم</button>
+
+            <div style="font-weight:900;font-size:14px;margin-bottom:10px;color:var(--brand-deep);">الأكواد المسجلة حالياً</div>
+            <div id="couponsListContainer"></div>
+          </div>
+
+          <!-- Offers & Combos Manager -->
+          <div class="panel-card">
+            <h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">🔥 إدارة العروض والكومبو (سعر مشطوب)</h3>
+            <p style="margin:0 0 14px;font-size:12.5px;color:var(--text-muted);font-weight:600;">
+              أي مشروب عليه خصم أو عرض كومبو بيظهر تلقائياً في <strong>شريط العروض المميز أعلى المنيو</strong> بالسعر القديم مشطوب ونسبة التوفير!
+            </p>
+
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px;">
+              <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">⚡ خصم سريع على مشروب موجود</div>
+              <div class="field-group">
+                <label>اختر المشروب</label>
+                <select id="quickOfferSelect" class="input"></select>
+              </div>
+              <div style="display:flex;gap:8px;align-items:flex-end;">
+                <div style="flex:1;">
+                  <label style="display:block;font-size:12.5px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">السعر الجديد بعد الخصم (ج.م)</label>
+                  <input id="quickOfferPrice" class="input" type="number" min="1" placeholder="أقل من السعر الحالي">
+                </div>
+                <button class="btn-primary" style="height:43px;white-space:nowrap;" onclick="applyQuickOffer()">🔥 تفعيل العرض</button>
+              </div>
+            </div>
+
+            <button class="btn-secondary" style="width:100%;margin-bottom:16px;font-weight:800;" onclick="openNewComboOffer()">
+              ➕ إنشاء عرض كومبو جديد (مثال: عرض الصحاب / عرض الصبح)
+            </button>
+
+            <div style="font-weight:900;font-size:14px;margin-bottom:10px;color:var(--brand-deep);">العروض النشطة حالياً في الموقع</div>
+            <div id="activeOffersList"></div>
           </div>
         </div>
       </section>
@@ -323,13 +423,20 @@
           <input id="editPrice" class="input" type="number" min="0">
         </div>
       </div>
-      <div class="field-group">
-        <label>أحجام متعددة (اختياري — مثال: سنجل:50, دبل:65)</label>
-        <input id="editSizes" class="input" placeholder="اتركه فارغاً لو سعر واحد فقط">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field-group">
+          <label>السعر القديم قبل الخصم (اختياري — مشطوب)</label>
+          <input id="editOldPrice" class="input" type="number" min="0" placeholder="اتركه فارغاً لو مفيش عرض">
+        </div>
+        <div class="field-group">
+          <label>أحجام متعددة (مثال: سنجل:50, دبل:65)</label>
+          <input id="editSizes" class="input" placeholder="اتركه فارغاً لو سعر واحد">
+        </div>
       </div>
       <div style="display:flex;gap:16px;margin:10px 0 14px;flex-wrap:wrap;font-size:13.5px;font-weight:700;">
         <label><input type="checkbox" id="editAvailable" checked> متاح للطلب</label>
         <label><input type="checkbox" id="editPopular"> ⭐ الأكثر طلباً</label>
+        <label><input type="checkbox" id="editIsOffer"> 🔥 عرض خاص / كومبو</label>
         <label><input type="checkbox" id="editNeedsFlavor"> اختيار من +30 طعم</label>
         <label><input type="checkbox" id="editNeedsFruits"> ميكس فواكه</label>
       </div>
@@ -399,6 +506,7 @@
     let MENU_DATA = ONWAY_STORE.getLocalMenu();
     let ORDERS = ONWAY_STORE.getLocalOrders();
     let VISITS_DATA = {};
+    let COUPONS = {};
     let ANALYTICS_RANGE = "today";
     let ORDER_FILTER = "all";
     let TEMP_ITEM_PHOTO = "";
@@ -431,6 +539,248 @@
         const data = await res.json();
         VISITS_DATA = data && typeof data === "object" ? data : {};
       } catch (_) {}
+    }
+
+    function getMgrDbUrl() {
+      const cloudUrl = (typeof ONWAY_STORE !== "undefined" && ONWAY_STORE.getCloudConfig)
+        ? ONWAY_STORE.getCloudConfig().firebaseDbUrl : "";
+      return (cloudUrl || (window.ONWAY_CONFIG && window.ONWAY_CONFIG.firebaseDbUrl) || "").replace(/\/+$/, "");
+    }
+
+    async function loadCouponsData() {
+      try {
+        const local = JSON.parse(localStorage.getItem("onway_pro_coupons_v1") || "{}");
+        if (local && typeof local === "object") COUPONS = local;
+      } catch (_) { COUPONS = {}; }
+      const dbUrl = getMgrDbUrl();
+      if (!dbUrl) return COUPONS;
+      try {
+        const res = await fetch(`${dbUrl}/coupons.json`);
+        if (res.ok) {
+          const data = await res.json();
+          COUPONS = data && typeof data === "object" ? data : {};
+          try { localStorage.setItem("onway_pro_coupons_v1", JSON.stringify(COUPONS)); } catch (_) {}
+        }
+      } catch (_) {}
+      return COUPONS;
+    }
+
+    async function saveCouponsData() {
+      try { localStorage.setItem("onway_pro_coupons_v1", JSON.stringify(COUPONS)); } catch (_) {}
+      const dbUrl = getMgrDbUrl();
+      if (!dbUrl) return;
+      try {
+        await fetch(`${dbUrl}/coupons.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(COUPONS),
+        });
+      } catch (_) {}
+    }
+
+    function renderCouponsList() {
+      const box = document.getElementById("couponsListContainer");
+      if (!box) return;
+      const list = Object.values(COUPONS || {}).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      if (!list.length) {
+        box.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px;font-weight:700;">لا توجد كوبونات خصم بعد — أنشئ أول كود بالأعلى (مثل ONWAY10) 🎟️</div>`;
+      } else {
+        box.innerHTML = list.map((c) => {
+          const active = c.active !== false;
+          const desc = c.type === "percent" ? `خصم ${c.value}%` : `خصم ${c.value} ج.م`;
+          const minTxt = Number(c.minOrder || 0) > 0 ? ` · حد أدنى ${c.minOrder} ج.م` : " · بدون حد أدنى";
+          const safeCode = String(c.code || "").replace(/'/g, "");
+          return `
+            <div class="coupon-row">
+              <div>
+                <span class="coupon-code-pill" onclick="copyCouponCode('${safeCode}')" title="اضغط للنسخ">🎟️ ${safeCode}</span>
+                <div style="font-size:12.5px;font-weight:800;margin-top:5px;">
+                  <span style="color:var(--brand);">${desc}</span>${minTxt}
+                </div>
+                <div style="font-size:11.5px;color:var(--text-muted);font-weight:700;">استُخدم ${Number(c.uses || 0)} مرة</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button class="chip ${active ? "selected" : ""}" style="padding:5px 10px;" onclick="toggleCouponActive('${safeCode}')">
+                  ${active ? "✅ شغال" : "⏸️ متوقف"}
+                </button>
+                <button class="btn-secondary" style="padding:5px 10px;font-size:12px;color:var(--danger);" onclick="deletePromoCoupon('${safeCode}')">🗑️</button>
+              </div>
+            </div>`;
+        }).join("");
+      }
+    }
+
+    function renderPromosTab() {
+      // 1. Render coupons list
+      renderCouponsList();
+
+      // 2. Populate quick offer drink selector
+      const sel = document.getElementById("quickOfferSelect");
+      if (sel) {
+        const prevVal = sel.value;
+        sel.innerHTML = (MENU_DATA.items || []).map((i) => {
+          const baseP = (Array.isArray(i.sizes) && i.sizes.length)
+            ? Math.min(...i.sizes.map((s) => Number(s.price)))
+            : Number(i.price || 0);
+          return `<option value="${i.id}">${i.nameAr} (الحالي: ${baseP} ج.م)</option>`;
+        }).join("");
+        if (prevVal && sel.querySelector(`option[value="${prevVal}"]`)) sel.value = prevVal;
+      }
+
+      // 3. Render active offers list
+      const offBox = document.getElementById("activeOffersList");
+      const offers = (MENU_DATA.items || []).filter((i) => (Number(i.oldPrice || 0) > Number(i.price || 0)) || i.isOffer === true || i.cat === "offers");
+      if (!offers.length) {
+        offBox.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px;font-weight:700;">لا توجد عروض نشطة حالياً — فعّل خصم على مشروب أو أنشئ كومبو جديد 🔥</div>`;
+      } else {
+        offBox.innerHTML = offers.map((i) => {
+          const oldP = Number(i.oldPrice || 0);
+          const curP = Number(i.price || 0);
+          const hasDisc = oldP > curP && curP > 0;
+          const pct = hasDisc ? Math.round(((oldP - curP) / oldP) * 100) : 0;
+          return `
+            <div class="offer-mgr-row">
+              <div>
+                <div style="font-weight:900;font-size:14px;">🔥 ${i.nameAr}</div>
+                <div style="font-size:12.5px;font-weight:800;margin-top:2px;">
+                  ${hasDisc ? `<del style="color:var(--text-muted);margin-left:6px;">${oldP} ج.م</del>` : ""}
+                  <span style="color:var(--brand);">${curP} ج.م</span>
+                  ${hasDisc ? `<span style="color:var(--success);margin-right:6px;">(خصم ${pct}%)</span>` : ""}
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="openItemEditor(${i.id})">✏️ تعديل</button>
+                <button class="btn-secondary" style="padding:5px 10px;font-size:12px;color:var(--danger);" onclick="endOfferItem(${i.id})">❌ إنهاء العرض</button>
+              </div>
+            </div>`;
+        }).join("");
+      }
+    }
+
+    async function createPromoCoupon() {
+      const codeEl = document.getElementById("newCouponCode");
+      const typeEl = document.getElementById("newCouponType");
+      const valEl = document.getElementById("newCouponValue");
+      const minEl = document.getElementById("newCouponMin");
+
+      const code = (codeEl.value || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      const type = typeEl.value;
+      const value = Number(valEl.value || 0);
+      const minOrder = Math.max(0, Number(minEl.value || 0));
+
+      if (!code || code.length < 3) return showToast("اكتب كود خصم من 3 أحرف/أرقام على الأقل (إنجليزي)");
+      if (value <= 0) return showToast("اكتب قيمة الخصم بشكل صحيح");
+      if (type === "percent" && value > 90) return showToast("نسبة الخصم لا يجب أن تتجاوز 90%");
+
+      COUPONS[code] = {
+        code,
+        type,
+        value,
+        minOrder,
+        active: true,
+        uses: COUPONS[code] ? Number(COUPONS[code].uses || 0) : 0,
+        createdAt: Date.now(),
+      };
+      await saveCouponsData();
+      codeEl.value = "";
+      valEl.value = "";
+      minEl.value = "0";
+      renderPromosTab();
+      showToast(`تم تفعيل كود الخصم ${code} بنجاح 🎟️`);
+    }
+
+    function copyCouponCode(code) {
+      navigator.clipboard.writeText(code).then(
+        () => showToast(`تم نسخ الكود ${code} 📋`),
+        () => showToast(code)
+      );
+    }
+
+    async function toggleCouponActive(code) {
+      if (!COUPONS[code]) return;
+      COUPONS[code].active = COUPONS[code].active === false ? true : false;
+      await saveCouponsData();
+      renderPromosTab();
+      showToast(COUPONS[code].active ? `تم تشغيل الكود ${code} ✅` : `تم إيقاف الكود ${code} مؤقتاً`);
+    }
+
+    async function deletePromoCoupon(code) {
+      if (!confirm(`حذف كود الخصم "${code}" نهائياً؟`)) return;
+      delete COUPONS[code];
+      await saveCouponsData();
+      renderPromosTab();
+      showToast("تم حذف الكود");
+    }
+
+    async function applyQuickOffer() {
+      const id = Number(document.getElementById("quickOfferSelect").value);
+      const newPrice = Number(document.getElementById("quickOfferPrice").value || 0);
+      const item = MENU_DATA.items.find((i) => i.id == id);
+      if (!item) return;
+      const hasSizes = Array.isArray(item.sizes) && item.sizes.length > 0;
+      const baseCurPrice = hasSizes ? Math.min(...item.sizes.map((s) => Number(s.price))) : Number(item.price || 0);
+      const origPrice = Number(item.oldPrice || baseCurPrice || 0);
+      if (newPrice <= 0 || newPrice >= origPrice) {
+        return showToast(`اكتب سعر عرض أقل من السعر الأصلي (${origPrice} ج.م)`);
+      }
+      if (hasSizes) {
+        if (!Array.isArray(item.oldSizes)) {
+          item.oldSizes = item.sizes.map((s) => ({ label: s.label, price: Number(s.price) }));
+        }
+        const origMin = Math.min(...item.oldSizes.map((s) => Number(s.price)));
+        const delta = Math.max(0, origMin - newPrice);
+        item.sizes = item.oldSizes.map((s) => ({ label: s.label, price: Math.max(1, Number(s.price) - delta) }));
+      }
+      item.oldPrice = origPrice;
+      item.price = newPrice;
+      item.isOffer = true;
+      await ONWAY_STORE.saveMenu(MENU_DATA);
+      document.getElementById("quickOfferPrice").value = "";
+      renderPromosTab();
+      renderMenuManager();
+      showToast(`تم تفعيل العرض على "${item.nameAr}" 🔥`);
+    }
+
+    function openNewComboOffer() {
+      openItemEditor(null);
+      document.getElementById("itemModalTitle").textContent = "🔥 إنشاء عرض كومبو جديد";
+      document.getElementById("editCat").value = "offers";
+      document.getElementById("editIsOffer").checked = true;
+      document.getElementById("editOldPrice").value = 150;
+      document.getElementById("editPrice").value = 115;
+    }
+
+    function cleanupEmptyOffersCategory() {
+      const hasAnyOfferCatItem = (MENU_DATA.items || []).some((i) => i.cat === "offers");
+      if (!hasAnyOfferCatItem) {
+        MENU_DATA.categories = (MENU_DATA.categories || []).filter((c) => c.id !== "offers");
+      }
+    }
+
+    async function endOfferItem(id) {
+      const item = MENU_DATA.items.find((i) => i.id == id);
+      if (!item) return;
+      if (item.cat === "offers") {
+        if (!confirm(`حذف عرض الكومبو "${item.nameAr}" من المنيو؟`)) return;
+        MENU_DATA.items = MENU_DATA.items.filter((i) => i.id != id);
+        cleanupEmptyOffersCategory();
+      } else {
+        if (!confirm(`إنهاء العرض على "${item.nameAr}" وإرجاعه لسعره الأصلي؟`)) return;
+        if (Array.isArray(item.oldSizes) && item.oldSizes.length) {
+          item.sizes = item.oldSizes;
+          delete item.oldSizes;
+        }
+        if (Number(item.oldPrice || 0) > Number(item.price || 0)) {
+          item.price = Number(item.oldPrice);
+        }
+        delete item.oldPrice;
+        item.isOffer = false;
+      }
+      await ONWAY_STORE.saveMenu(MENU_DATA);
+      populateMenuCatFilter();
+      renderPromosTab();
+      renderMenuManager();
+      showToast("تم إنهاء العرض بنجاح ✅");
     }
 
     function updateVisitsKPI() {
@@ -512,10 +862,11 @@
       window.__pollT = setInterval(async () => {
         if (ONWAY_STORE.getCloudConfig().firebaseDbUrl && ONWAY_STORE.isManagerAuthenticated()) {
           ORDERS = await ONWAY_STORE.loadOrders();
-          await loadVisitsData();
+          await Promise.all([loadVisitsData(), loadCouponsData()]);
           updateNewOrdersBadge();
           renderAnalytics();
           renderOrders();
+          renderCouponsList();
         }
       }, 25000);
     }
@@ -530,6 +881,7 @@
         ONWAY_STORE.loadMenu(),
         ONWAY_STORE.loadOrders(),
         loadVisitsData(),
+        loadCouponsData(),
       ]);
       SETTINGS = s;
       MENU_DATA = m;
@@ -541,6 +893,7 @@
       renderAnalytics();
       renderOrders();
       renderMenuManager();
+      renderPromosTab();
     }
 
     function switchTab(tab) {
@@ -548,6 +901,7 @@
       document.querySelectorAll(".mgr-section").forEach((s) => (s.style.display = "none"));
       document.getElementById("tab_" + tab).style.display = "block";
       if (tab === "analytics") renderAnalytics();
+      if (tab === "promos") renderPromosTab();
     }
 
     // ---- ANALYTICS ----
@@ -799,6 +1153,7 @@
               ${o.customerPhone ? ` · <a href="tel:${o.customerPhone}" style="color:var(--brand);font-weight:700;">${o.customerPhone}</a>` : ""}
               ${waPhone ? ` · <a href="https://wa.me/${waPhone}?text=${encodeURIComponent("أهلاً بك من ON WAY أسيوط! تم تأكيد طلبك رقم #" + o.orderCode)}" target="_blank" style="color:var(--success);font-weight:800;text-decoration:none;">💬 تأكيد واتساب</a>` : ""}
               <div style="color:var(--text-muted);font-size:12.5px;margin-top:2px;">📍 ${o.customerAddress || ""}</div>
+              ${o.couponCode && Number(o.discount || 0) > 0 ? `<div style="color:var(--success);font-size:12.5px;font-weight:800;">🎟️ كوبون خصم: ${o.couponCode} (-${o.discount} ج.م)</div>` : ""}
               ${o.notes ? `<div style="color:var(--warning);font-size:12.5px;font-weight:700;">📝 ملاحظات: ${o.notes}</div>` : ""}
             </div>
 
@@ -900,7 +1255,9 @@
       const editCat = document.getElementById("editCat");
       sel.innerHTML = `<option value="all">كل الأقسام (${MENU_DATA.items.length})</option>` +
         MENU_DATA.categories.map((c) => `<option value="${c.id}">${c.icon} ${c.nameAr}</option>`).join("");
-      editCat.innerHTML = MENU_DATA.categories.map((c) => `<option value="${c.id}">${c.icon} ${c.nameAr}</option>`).join("");
+      const hasOffersCat = MENU_DATA.categories.some((c) => c.id === "offers");
+      editCat.innerHTML = (hasOffersCat ? "" : `<option value="offers">🔥 عروض وكومبو</option>`) +
+        MENU_DATA.categories.map((c) => `<option value="${c.id}">${c.icon} ${c.nameAr}</option>`).join("");
     }
 
     function renderMenuManager() {
@@ -930,6 +1287,7 @@
             <td>${cat ? cat.nameAr : i.cat}</td>
             <td>
               <input type="number" class="input" style="width:88px;padding:6px 8px;" value="${i.price}" onchange="quickUpdatePrice(${i.id}, this.value)">
+              ${Number(i.oldPrice || 0) > Number(i.price || 0) ? `<div style="font-size:11px;color:var(--danger);margin-top:2px;font-weight:800;">🔥 كان <del>${i.oldPrice}</del> ج.م</div>` : ""}
               ${i.sizes && i.sizes.length ? `<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">متعدد الأحجام</div>` : ""}
             </td>
             <td>
@@ -972,9 +1330,11 @@
       document.getElementById("editNameEn").value = item ? (item.nameEn || "") : "";
       document.getElementById("editCat").value = item ? item.cat : MENU_DATA.categories[0].id;
       document.getElementById("editPrice").value = item ? item.price : 60;
+      document.getElementById("editOldPrice").value = (item && item.oldPrice) ? item.oldPrice : "";
       document.getElementById("editSizes").value = (item && item.sizes) ? item.sizes.map((s) => `${s.label}:${s.price}`).join(", ") : "";
       document.getElementById("editAvailable").checked = item ? item.available !== false : true;
       document.getElementById("editPopular").checked = Boolean(item && item.popular);
+      document.getElementById("editIsOffer").checked = Boolean(item && (item.isOffer || item.cat === "offers" || Number(item.oldPrice || 0) > Number(item.price || 0)));
       document.getElementById("editNeedsFlavor").checked = Boolean(item && item.needsFlavor);
       document.getElementById("editNeedsFruits").checked = Boolean(item && item.needsFruits);
       document.getElementById("editPhotoFile").value = "";
@@ -1027,7 +1387,19 @@
       const nameEn = document.getElementById("editNameEn").value.trim();
       const cat = document.getElementById("editCat").value;
       const price = Math.max(0, Number(document.getElementById("editPrice").value || 0));
+      const oldPriceRaw = Number(document.getElementById("editOldPrice").value || 0);
+      const oldPrice = oldPriceRaw > price ? oldPriceRaw : 0;
       if (!nameAr) return showToast("اكتب اسم المشروب بالعربي");
+
+      if (cat === "offers" && !MENU_DATA.categories.some((c) => c.id === "offers")) {
+        MENU_DATA.categories.unshift({
+          id: "offers",
+          nameAr: "عروض وكومبو",
+          nameEn: "Offers & Combos",
+          icon: "🔥",
+          slogan: "وفّر أكتر مع عروض ON WAY"
+        });
+      }
 
       const sizesRaw = document.getElementById("editSizes").value.trim();
       let sizes = undefined;
@@ -1043,10 +1415,12 @@
         cat, nameAr, nameEn, price,
         available: document.getElementById("editAvailable").checked,
         popular: document.getElementById("editPopular").checked,
+        isOffer: document.getElementById("editIsOffer").checked || oldPrice > 0 || cat === "offers",
         needsFlavor: document.getElementById("editNeedsFlavor").checked,
         needsFruits: document.getElementById("editNeedsFruits").checked,
         image: TEMP_ITEM_PHOTO || "",
       };
+      if (oldPrice > 0) payload.oldPrice = oldPrice;
       if (sizes) payload.sizes = sizes;
 
       if (idVal) {
@@ -1054,6 +1428,7 @@
         if (idx >= 0) {
           MENU_DATA.items[idx] = Object.assign(MENU_DATA.items[idx], payload);
           if (!sizes) delete MENU_DATA.items[idx].sizes;
+          if (!oldPrice) delete MENU_DATA.items[idx].oldPrice;
         }
       } else {
         const maxId = MENU_DATA.items.reduce((m, i) => Math.max(m, Number(i.id || 0)), 0);
@@ -1067,6 +1442,7 @@
       closeMgrModals();
       populateMenuCatFilter();
       renderMenuManager();
+      renderPromosTab();
       showToast("تم حفظ التعديل وتحديث المنيو ✅");
     }
 
@@ -1074,9 +1450,11 @@
       const item = MENU_DATA.items.find((i) => i.id == id);
       if (!item || !confirm(`حذف "${item.nameAr}" من المنيو؟`)) return;
       MENU_DATA.items = MENU_DATA.items.filter((i) => i.id != id);
+      cleanupEmptyOffersCategory();
       await ONWAY_STORE.saveMenu(MENU_DATA);
       populateMenuCatFilter();
       renderMenuManager();
+      renderPromosTab();
       showToast("تم حذف الصنف من المنيو");
     }
 
@@ -1152,7 +1530,8 @@
       if (!cfg.firebaseDbUrl) return showToast("أدخل رابط Firebase واضغط اختبار وحفظ أولاً");
       try {
         await ONWAY_STORE.pushAllToCloud();
-        showToast("تمت مزامنة المنيو والإعدادات والأمان على السحابة ✅");
+        await saveCouponsData();
+        showToast("تمت مزامنة المنيو والكوبونات والإعدادات على السحابة ✅");
       } catch (e) {
         showToast("فشلت المزامنة — تأكد من اتصال الإنترنت وإعدادات Firebase");
       }
@@ -1197,7 +1576,7 @@
     }
 
     function exportFullBackup() {
-      const backup = { exportedAt: new Date().toISOString(), settings: SETTINGS, menu: MENU_DATA, orders: ORDERS };
+      const backup = { exportedAt: new Date().toISOString(), settings: SETTINGS, menu: MENU_DATA, orders: ORDERS, coupons: COUPONS };
       downloadBlob(JSON.stringify(backup, null, 2), `onway-backup-${new Date().toISOString().slice(0, 10)}.json`, "application/json");
       showToast("تم تحميل النسخة الاحتياطية 💾");
     }
@@ -1212,6 +1591,7 @@
           if (data.settings) await ONWAY_STORE.saveSettings(data.settings);
           if (data.menu) await ONWAY_STORE.saveMenu(data.menu);
           if (Array.isArray(data.orders)) localStorage.setItem("onway_pro_orders_v2", JSON.stringify(data.orders));
+          if (data.coupons && typeof data.coupons === "object") { COUPONS = data.coupons; await saveCouponsData(); }
           await refreshAllData();
           showToast("تمت استعادة النسخة الاحتياطية بنجاح ✅");
         } catch (_) {
