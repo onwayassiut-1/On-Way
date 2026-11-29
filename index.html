@@ -889,5 +889,27 @@
       } catch (_) {}
     })();
   </script>
+
+  <!-- عداد زوار الموقع (ON WAY) -->
+  <script>
+    (function trackSiteVisit() {
+      try {
+        if (sessionStorage.getItem("onway_visit_logged")) return;
+        const cloudUrl = (typeof ONWAY_STORE !== "undefined" && ONWAY_STORE.getCloudConfig)
+          ? ONWAY_STORE.getCloudConfig().firebaseDbUrl : "";
+        const dbUrl = (cloudUrl || (window.ONWAY_CONFIG && window.ONWAY_CONFIG.firebaseDbUrl) || "").replace(/\/+$/, "");
+        if (!dbUrl) return;
+        const now = new Date();
+        const dayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        fetch(`${dbUrl}/visits/${dayKey}.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Date.now())
+        }).then((r) => {
+          if (r.ok) sessionStorage.setItem("onway_visit_logged", "1");
+        }).catch(() => {});
+      } catch (_) {}
+    })();
+  </script>
 </body>
 </html>

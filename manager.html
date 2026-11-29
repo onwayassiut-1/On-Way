@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- LOGIN GATE (Manager Only) -->
+  <!-- LOGIN GATE (Manager Only - ON WAY) -->
   <section id="loginGate" class="login-shell">
     <div class="login-card gpu">
       <img class="logo-for-light" src="assets/logo-brown.png" alt="ON WAY">
@@ -104,6 +104,11 @@
             <div class="kpi-label">إجمالي طلبات اليوم</div>
             <div id="kpiToday" class="kpi-val">0</div>
             <div id="kpiTodayRev" class="kpi-sub">0 ج.م مبيعات اليوم</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">👀 زوار الموقع (الفترة المحددة)</div>
+            <div id="kpiVisits" class="kpi-val">0</div>
+            <div id="kpiVisitsSub" class="kpi-sub">اليوم: 0 · الإجمالي: 0</div>
           </div>
         </div>
 
@@ -393,6 +398,7 @@
     let SETTINGS = ONWAY_STORE.getLocalSettings();
     let MENU_DATA = ONWAY_STORE.getLocalMenu();
     let ORDERS = ONWAY_STORE.getLocalOrders();
+    let VISITS_DATA = {};
     let ANALYTICS_RANGE = "today";
     let ORDER_FILTER = "all";
     let TEMP_ITEM_PHOTO = "";
@@ -413,6 +419,53 @@
       if (b) b.textContent = next === "dark" ? "☀️" : "🌙";
       renderSalesChart();
     }
+
+    async function loadVisitsData() {
+      const cloudUrl = (typeof ONWAY_STORE !== "undefined" && ONWAY_STORE.getCloudConfig)
+        ? ONWAY_STORE.getCloudConfig().firebaseDbUrl : "";
+      const dbUrl = (cloudUrl || (window.ONWAY_CONFIG && window.ONWAY_CONFIG.firebaseDbUrl) || "").replace(/\/+$/, "");
+      if (!dbUrl) return;
+      try {
+        const res = await fetch(`${dbUrl}/visits.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+        VISITS_DATA = data && typeof data === "object" ? data : {};
+      } catch (_) {}
+    }
+
+    function updateVisitsKPI() {
+      const valEl = document.getElementById("kpiVisits");
+      const subEl = document.getElementById("kpiVisitsSub");
+      if (!valEl || !subEl) return;
+
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+      let totalVisits = 0;
+      let todayVisits = 0;
+      let rangeVisits = 0;
+
+      Object.keys(VISITS_DATA).forEach((dayKey) => {
+        const dayVal = VISITS_DATA[dayKey];
+        const count = dayVal && typeof dayVal === "object" ? Object.keys(dayVal).length : 0;
+        totalVisits += count;
+        if (dayKey === todayKey) todayVisits = count;
+
+        const parts = dayKey.split("-").map(Number);
+        if (parts.length !== 3) return;
+        const dayTime = new Date(parts[0], parts[1] - 1, parts[2]).getTime();
+
+        if (ANALYTICS_RANGE === "all") rangeVisits += count;
+        else if (ANALYTICS_RANGE === "today" && dayKey === todayKey) rangeVisits += count;
+        else if (ANALYTICS_RANGE === "7d" && dayTime >= startOfToday - 6 * 86400000) rangeVisits += count;
+        else if (ANALYTICS_RANGE === "30d" && dayTime >= startOfToday - 29 * 86400000) rangeVisits += count;
+      });
+
+      valEl.textContent = rangeVisits.toLocaleString("en-US");
+      subEl.textContent = `اليوم: ${todayVisits.toLocaleString("en-US")} · الإجمالي: ${totalVisits.toLocaleString("en-US")}`;
+    }
+
 
     // ---- AUTH ----
     async function handleLogin(e) {
@@ -459,6 +512,7 @@
       window.__pollT = setInterval(async () => {
         if (ONWAY_STORE.getCloudConfig().firebaseDbUrl && ONWAY_STORE.isManagerAuthenticated()) {
           ORDERS = await ONWAY_STORE.loadOrders();
+          await loadVisitsData();
           updateNewOrdersBadge();
           renderAnalytics();
           renderOrders();
@@ -475,6 +529,7 @@
         ONWAY_STORE.loadSettings(),
         ONWAY_STORE.loadMenu(),
         ONWAY_STORE.loadOrders(),
+        loadVisitsData(),
       ]);
       SETTINGS = s;
       MENU_DATA = m;
@@ -589,6 +644,7 @@
           }).join("") + `</div>`;
       }
 
+      updateVisitsKPI();
       renderSalesChart();
     }
 
