@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ON WAY – Coffee & More | أسيوط</title>
+  <meta name="description" content="اطلب أونلاين من كافيه ON WAY – Coffee & More أسيوط. توصيل سريع داخل مدينة أسيوط أو استلام من الفرع بشارع النيل.">
+  <meta name="theme-color" content="#5c4034">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Promo / Store Status Top Bar -->
+  <div id="promoBar" class="promo-bar">
+    توصيل سريع داخل مدينة أسيوط بـ 15 ج.م فقط · الحد الأدنى للطلب 50 ج.م · أو استلم مجاناً من الفرع
+  </div>
+
+  <!-- Sticky Header -->
+  <header id="siteHeader" class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand-lockup">
+        <div class="brand-logo-wrap">
+          <img class="brand-logo-img logo-for-light" src="assets/logo-brown.png" alt="ON WAY Logo">
+          <img class="brand-logo-img logo-for-dark" src="assets/logo-white.png" alt="ON WAY Logo">
+        </div>
+        <div class="brand-meta">
+          <h1 id="hdrBrandName">ON WAY</h1>
+          <span id="hdrBrandSub">Coffee & More · أسيوط</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <a id="hdrCallBtn" class="icon-btn" href="tel:+201201111945" title="اتصل بنا">📞 <span class="hide-xs">اتصل</span></a>
+        <button id="themeBtn" class="icon-btn" onclick="handleThemeToggle()" title="تبديل المظهر">🌙</button>
+        <button class="icon-btn" onclick="openCart()" title="سلة الطلب">
+          🛍️ <span id="hdrCartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="hero">
+    <div class="hero-card gpu">
+      <div>
+        <div class="hero-badge">
+          <span id="storeStatusDot" class="status-dot"></span>
+          <span id="storeStatusText">مفتوح الآن للطلبات · أسيوط</span>
+        </div>
+        <h2 class="hero-title">قهوتك ومشروبك المفضل… على طريقك دايماً</h2>
+        <p class="hero-sub" id="heroSubText">
+          اطلب من منيو ON WAY الرسمي أونلاين وتوصلك لحد باب البيت داخل مدينة أسيوط أو استلمها جاهزة من الفرع بدون انتظار.
+        </p>
+        <div class="hero-pills">
+          <span class="hero-pill">📍 <span id="heroAddress">150 شارع النيل، بجوار فندق أسيوطيل – أسيوط</span></span>
+          <span class="hero-pill">🛵 <span id="heroDeliveryInfo">التوصيل 15 ج.م · الحد الأدنى 50 ج.م</span></span>
+          <span class="hero-pill">📱 <span id="heroSocial">@OnWayCafeAssiut</span></span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a href="#menuRoot" class="btn-primary" style="text-decoration:none;background:#f7f1ea;color:#3d281f;box-shadow:0 10px 24px rgba(0,0,0,0.22);">
+            تصفح المنيو واطلب الآن ↓
+          </a>
+          <a id="heroWaDirect" href="https://wa.me/201201111945" target="_blank" rel="noopener" class="icon-btn" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.26);height:46px;padding:0 16px;">
+            💬 تواصل واتساب
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-logo-orb gpu">
+          <img src="assets/logo-white.png" alt="ON WAY Coffee & More">
+        </div>
+        <div class="hero-slogan-en" id="heroSlogan">Always on your way</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sticky Search & Category Strip -->
+  <div class="controls-bar">
+    <div class="controls-inner">
+      <div class="search-row">
+        <div class="search-box">
+          <span class="search-ico">🔍</span>
+          <input id="searchInput" type="search" placeholder="ابحث عن مشروبك (سبانش لاتيه، ماتشا، موخيتو، مانجا...)" oninput="renderMenu()">
+        </div>
+        <button id="popularBtn" class="filter-popular-btn" onclick="togglePopularFilter()">⭐ الأكثر طلباً</button>
+      </div>
+      <div id="catStrip" class="cat-strip"></div>
+    </div>
+  </div>
+
+  <!-- Main Menu Root -->
+  <main id="menuRoot" class="menu-container"></main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <img class="footer-logo logo-for-light" src="assets/logo-brown.png" alt="ON WAY">
+      <img class="footer-logo logo-for-dark" src="assets/logo-white.png" alt="ON WAY">
+      <div class="footer-meta" id="ftrAddress">150 شارع النيل، بجوار فندق أسيوطيل – أسيوط</div>
+      <div class="footer-meta">
+        للطلبات والتوصيل: <strong id="ftrPhone">+20 120 111 1945</strong> · <span id="ftrSocial">@OnWayCafeAssiut</span>
+      </div>
+      <div class="footer-meta" style="font-size:12px;">© 2026 ON WAY Coffee & More · Always on your way</div>
+      <a href="manager.html" class="manager-stealth-link" title="دخول الإدارة فقط">
+        🔒 إدارة المكان
+      </a>
+    </div>
+  </footer>
+
+  <!-- Floating Cart Bar -->
+  <div id="floatingCart" class="floating-cart gpu" onclick="openCart()">
+    <div class="fc-left">
+      <div id="fcCount" class="fc-badge">0</div>
+      <div>
+        <div class="fc-title">عرض سلة الطلب</div>
+        <div id="fcSub" class="fc-sub">اضغط لإتمام الطلب عبر واتساب</div>
+      </div>
+    </div>
+    <div id="fcTotal" class="fc-price">0 ج.م</div>
+  </div>
+
+  <!-- Backdrop Overlay -->
+  <div id="overlay" class="overlay" onclick="closeAllOverlays()"></div>
+
+  <!-- Drink Customization Modal -->
+  <div id="customModal" class="modal gpu" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div>
+        <h3 id="cmTitle" style="margin:0;font-size:19px;font-weight:900;"></h3>
+        <div id="cmSub" style="font-size:12px;color:var(--text-muted);font-weight:700;"></div>
+      </div>
+      <button class="close-x" onclick="closeAllOverlays()">✕</button>
+    </div>
+
+    <div id="cmBody"></div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+      <div class="qty-ctrl">
+        <button onclick="changeModalQty(-1)">−</button>
+        <span id="cmQty" style="min-width:24px;text-align:center;font-weight:900;">1</span>
+        <button onclick="changeModalQty(1)">+</button>
+      </div>
+      <button class="btn-primary" style="flex:1;" onclick="confirmAddCustom()">
+        أضف للسلة · <span id="cmTotal">0</span> ج.م
+      </button>
+    </div>
+  </div>
+
+  <!-- Cart & Checkout Drawer -->
+  <aside id="cartDrawer" class="drawer gpu" role="dialog" aria-modal="true">
+    <div class="drawer-head">
+      <div>
+        <h3 style="margin:0;font-size:19px;font-weight:900;">طلبك من ON WAY</h3>
+        <div id="drawerSubNote" style="font-size:12px;color:var(--text-muted);font-weight:700;">داخل مدينة أسيوط فقط</div>
+      </div>
+      <button class="close-x" onclick="closeAllOverlays()">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="mode-toggle">
+        <button id="modeDelivery" class="mode-btn active" onclick="setOrderMode('delivery')">🛵 توصيل (15 ج.م)</button>
+        <button id="modePickup" class="mode-btn" onclick="setOrderMode('pickup')">🏪 استلام من الفرع (مجاناً)</button>
+      </div>
+
+      <div id="minOrderBox" class="min-order-box"></div>
+
+      <div id="cartItemsList"></div>
+
+      <div class="summary-box">
+        <div class="sum-line"><span>المجموع</span><span id="sumSubtotal">0 ج.م</span></div>
+        <div class="sum-line"><span>رسوم التوصيل</span><span id="sumDelivery">0 ج.م</span></div>
+        <div class="sum-line total"><span>الإجمالي</span><span id="sumTotal">0 ج.م</span></div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div style="font-weight:900;font-size:14.5px;margin-bottom:10px;color:var(--brand-deep);">بيانات التواصل والاستلام</div>
+        <div class="field-group">
+          <label>الاسم بالكامل *</label>
+          <input id="custName" class="input" placeholder="مثال: أحمد محمد">
+        </div>
+        <div class="field-group">
+          <label>رقم الموبايل (واتساب) *</label>
+          <input id="custPhone" class="input" type="tel" placeholder="01xxxxxxxxx">
+        </div>
+        <div id="addressGroup" class="field-group">
+          <label>العنوان بالتفصيل (داخل مدينة أسيوط فقط) *</label>
+          <textarea id="custAddress" class="input" rows="2" placeholder="اسم الشارع، رقم العمارة، الدور، علامة مميزة..."></textarea>
+        </div>
+        <div class="field-group">
+          <label>ملاحظات إضافية (اختياري)</label>
+          <textarea id="custNotes" class="input" rows="2" placeholder="سكر زيادة، تلج خفيف، وقت استلام معين..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-foot">
+      <div id="paymentNoteFoot" style="font-size:12px;color:var(--text-muted);text-align:center;font-weight:700;margin-bottom:10px;">
+        الدفع عند الاستلام · هنأكد معاك الطلب على واتساب
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="sendWaBtn" class="btn-primary" style="flex:1;" onclick="submitOrder()">
+          💬 إرسال الطلب على واتساب
+        </button>
+        <button class="btn-secondary" onclick="copyOrderText()" title="نسخ الطلب">📋</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script src="config.js"></script>
+  <script src="data/default-menu.js"></script>
+  <script src="js/visuals.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    let SETTINGS = ONWAY_STORE.getLocalSettings();
+    let MENU_DATA = ONWAY_STORE.getLocalMenu();
+    let CART = [];
+    let ORDER_MODE = "delivery";
+    let POPULAR_ONLY = false;
+    let ACTIVE_CAT = "all";
+    let MODAL_STATE = null;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function handleThemeToggle() {
+      const next = ONWAY_STORE.toggleTheme();
+      document.getElementById("themeBtn").textContent = next === "dark" ? "☀️" : "🌙";
+    }
+
+    function applySettingsToUI() {
+      const s = SETTINGS;
+      document.title = `${s.brandName || "ON WAY"} – ${s.brandSub || "Coffee & More · أسيوط"}`;
+      document.getElementById("hdrBrandName").textContent = s.brandName || "ON WAY";
+      document.getElementById("hdrBrandSub").textContent = s.brandSub || "Coffee & More · أسيوط";
+      document.getElementById("heroAddress").textContent = s.address || "";
+      document.getElementById("ftrAddress").textContent = s.address || "";
+      document.getElementById("heroSocial").textContent = s.socialHandle || "@OnWayCafeAssiut";
+      document.getElementById("ftrSocial").textContent = s.socialHandle || "@OnWayCafeAssiut";
+      document.getElementById("heroSlogan").textContent = s.slogan || "Always on your way";
+      document.getElementById("ftrPhone").textContent = s.whatsappDisplay || "+20 120 111 1945";
+      document.getElementById("hdrCallBtn").href = "tel:+" + (s.whatsappNumber || "201201111945");
+      document.getElementById("heroWaDirect").href = "https://wa.me/" + (s.whatsappNumber || "201201111945");
+      document.getElementById("heroDeliveryInfo").textContent = `التوصيل ${s.deliveryFee} ج.م · الحد الأدنى ${s.minOrder} ج.م`;
+      document.getElementById("modeDelivery").textContent = `🛵 توصيل (${s.deliveryFee} ج.م)`;
+      document.getElementById("drawerSubNote").textContent = `رسوم التوصيل ${s.deliveryFee} ج.م · الحد الأدنى ${s.minOrder} ج.م · ${s.deliveryZoneNote || "داخل مدينة أسيوط فقط"}`;
+      document.getElementById("paymentNoteFoot").textContent = s.paymentNote || "الدفع عند الاستلام · هنأكد معاك الطلب على واتساب";
+
+      const promo = document.getElementById("promoBar");
+      const dot = document.getElementById("storeStatusDot");
+      const stText = document.getElementById("storeStatusText");
+      if (s.storeOpen === false) {
+        promo.classList.add("closed-alert");
+        promo.textContent = "⛔ " + (s.closedMessage || "الكافيه مغلق حالياً، نستقبلكم قريباً!");
+        dot.classList.add("closed");
+        stText.textContent = "مغلق حالياً · يمكنك تصفح المنيو";
+      } else {
+        promo.classList.remove("closed-alert");
+        promo.textContent = s.promoBanner || `رسوم التوصيل ${s.deliveryFee} ج.م · الحد الأدنى ${s.minOrder} ج.م · ${s.deliveryZoneNote}`;
+        dot.classList.remove("closed");
+        stText.textContent = "مفتوح الآن للطلبات · أسيوط";
+      }
+    }
+
+    function renderCategoryStrip() {
+      const strip = document.getElementById("catStrip");
+      const pills = [
+        `<button class="cat-pill ${ACTIVE_CAT === "all" ? "active" : ""}" onclick="selectCategory('all')">✨ الكل</button>`,
+        ...MENU_DATA.categories.map(
+          (c) => `<button class="cat-pill ${ACTIVE_CAT === c.id ? "active" : ""}" onclick="selectCategory('${c.id}')">${c.icon || "☕"} ${c.nameAr}</button>`
+        ),
+      ];
+      strip.innerHTML = pills.join("");
+    }
+
+    function selectCategory(catId) {
+      ACTIVE_CAT = catId;
+      renderCategoryStrip();
+      renderMenu();
+      if (catId !== "all") {
+        const el = document.getElementById("cat_" + catId);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function togglePopularFilter() {
+      POPULAR_ONLY = !POPULAR_ONLY;
+      document.getElementById("popularBtn").classList.toggle("active", POPULAR_ONLY);
+      renderMenu();
+    }
+
+    function getPriceDisplay(item) {
+      if (Array.isArray(item.sizes) && item.sizes.length) {
+        const minP = Math.min(...item.sizes.map((s) => Number(s.price)));
+        const maxP = Math.max(...item.sizes.map((s) => Number(s.price)));
+        return minP === maxP ? `${minP} <small>ج.م</small>` : `${minP}–${maxP} <small>ج.م</small>`;
+      }
+      return `${item.price} <small>ج.م</small>`;
+    }
+
+    function renderMenu() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const root = document.getElementById("menuRoot");
+      let html = "";
+
+      const catsToShow = ACTIVE_CAT === "all"
+        ? MENU_DATA.categories
+        : MENU_DATA.categories.filter((c) => c.id === ACTIVE_CAT);
+
+      let totalMatches = 0;
+
+      catsToShow.forEach((cat) => {
+        const items = MENU_DATA.items.filter((item) => {
+          if (item.cat !== cat.id) return false;
+          if (POPULAR_ONLY && !item.popular) return false;
+          if (q) {
+            const hay = `${item.nameAr} ${item.nameEn || ""} ${cat.nameAr} ${cat.nameEn || ""}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+        if (!items.length) return;
+        totalMatches += items.length;
+
+        html += `
+          <section id="cat_${cat.id}" class="cat-section">
+            <div class="cat-header">
+              <div class="cat-title-wrap">
+                <div class="cat-icon">${cat.icon || "☕"}</div>
+                <div>
+                  <h2>${cat.nameAr}</h2>
+                  <div class="cat-en">${cat.nameEn || ""} · ${items.length} صنف</div>
+                </div>
+              </div>
+              ${cat.slogan ? `<div class="cat-slogan">${cat.slogan}</div>` : ""}
+            </div>
+            <div class="items-grid">
+              ${items.map((item) => {
+                const avail = item.available !== false;
+                const tags = [];
+                if (item.sizes && item.sizes.length) tags.push(item.sizes.map((s) => s.label).join(" / "));
+                if (item.needsFlavor) tags.push("+30 طعم");
+                if (item.needsFruits) tags.push("اختر فواكهك");
+                return `
+                  <article class="drink-card gpu ${avail ? "" : "sold-out"}">
+                    <div class="drink-media" onclick="${avail ? `openCustomize(${item.id})` : ""}" style="cursor:${avail ? "pointer" : "default"}">
+                      ${ONWAY_VISUALS.renderDrinkVisual(item)}
+                      ${item.popular ? `<span class="badge-pop">⭐ مميز</span>` : ""}
+                      ${!avail ? `<div class="badge-soldout">غير متاح مؤقتاً</div>` : ""}
+                    </div>
+                    <div class="drink-info">
+                      <h3 class="drink-name-ar">${item.nameAr}</h3>
+                      <div class="drink-name-en">${item.nameEn || ""}</div>
+                      ${tags.length ? `<div class="drink-tags">${tags.map((t) => `<span class="mini-tag">${t}</span>`).join("")}</div>` : ""}
+                    </div>
+                    <div class="drink-footer">
+                      <div class="price-tag">${getPriceDisplay(item)}</div>
+                      <button class="add-btn" ${avail ? `onclick="openCustomize(${item.id})"` : "disabled"}>
+                        ${avail ? "+ أضف" : "نفد"}
+                      </button>
+                    </div>
+                  </article>`;
+              }).join("")}
+            </div>
+          </section>`;
+      });
+
+      if (!totalMatches) {
+        html = `
+          <div class="panel-card" style="text-align:center;padding:48px 20px;">
+            <div style="font-size:44px;margin-bottom:8px;">☕</div>
+            <h3 style="margin:0 0 6px;">لم نجد مشروب بهذا الاسم</h3>
+            <p style="margin:0;color:var(--text-muted);">جرب البحث بكلمة أخرى أو تصفح كل الأقسام</p>
+            <button class="btn-secondary" style="margin-top:14px;" onclick="resetFilters()">عرض كل المنيو</button>
+          </div>`;
+      }
+      root.innerHTML = html;
+    }
+
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      POPULAR_ONLY = false;
+      ACTIVE_CAT = "all";
+      document.getElementById("popularBtn").classList.remove("active");
+      renderCategoryStrip();
+      renderMenu();
+    }
+
+    // ---- CUSTOMIZATION MODAL ----
+    function openCustomize(itemId) {
+      const item = MENU_DATA.items.find((i) => i.id == itemId);
+      if (!item || item.available === false) return;
+
+      const isSoft = item.cat === "soft";
+      const isIceCream = Boolean(item.isIceCream || item.id === 80 || item.id === 81);
+      const scoopCount = item.scoops || (item.id === 81 ? 2 : 1);
+      const allFlavors = MENU_DATA.flavors30 || ["فانيليا", "شوكولاتة", "فراولة", "مانجا"];
+
+      MODAL_STATE = {
+        item,
+        isIceCream,
+        scoopCount,
+        sizeIndex: 0,
+        serving: isIceCream ? "بسكوتة (كونو)" : "",
+        sugar: (isSoft || isIceCream) ? "" : "مظبوط",
+        flavors: item.needsFlavor ? (isIceCream && scoopCount === 2 ? [allFlavors[0], allFlavors[1] || allFlavors[0]] : [allFlavors[0]]) : [],
+        activeScoopSlot: 0,
+        flavorSearch: "",
+        fruits: item.needsFruits ? ["مانجا", "فراولة"] : [],
+        addonIds: [],
+        qty: 1,
+        note: "",
+      };
+
+      document.getElementById("cmTitle").textContent = item.nameAr;
+      document.getElementById("cmSub").textContent = item.nameEn || "";
+      renderModalBody();
+
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("customModal").classList.add("open");
+    }
+
+    function renderFlavorChipsHTML() {
+      const s = MODAL_STATE;
+      const q = (s.flavorSearch || "").trim().toLowerCase();
+      const allFlavors = MENU_DATA.flavors30 || [];
+      const filtered = q ? allFlavors.filter((fl) => fl.toLowerCase().includes(q)) : allFlavors;
+      if (!filtered.length) {
+        return `<div style="font-size:12.5px;color:var(--text-muted);padding:8px;">لا يوجد طعم بهذا الاسم</div>`;
+      }
+      return filtered.map((fl) => {
+        const isSel = s.isIceCream && s.scoopCount === 2
+          ? s.flavors[s.activeScoopSlot] === fl
+          : s.flavors[0] === fl;
+        const badgeCount = s.isIceCream && s.scoopCount === 2
+          ? s.flavors.filter((x) => x === fl).length
+          : 0;
+        const safeFl = fl.replace(/'/g, "\'");
+        return `<button type="button" class="chip ${isSel ? "selected" : ""}" onclick="pickFlavor('${safeFl}')">${fl}${badgeCount > 0 ? ` (${badgeCount})` : ""}</button>`;
+      }).join("");
+    }
+
+    function filterFlavorsInModal(val) {
+      MODAL_STATE.flavorSearch = val;
+      const wrap = document.getElementById("flavorChipsWrap");
+      if (wrap) wrap.innerHTML = renderFlavorChipsHTML();
+    }
+
+    function pickFlavor(fl) {
+      const s = MODAL_STATE;
+      if (s.isIceCream && s.scoopCount === 2) {
+        s.flavors[s.activeScoopSlot] = fl;
+        // Auto-advance to scoop 2 right after picking scoop 1 for fast ordering!
+        if (s.activeScoopSlot === 0) s.activeScoopSlot = 1;
+      } else {
+        s.flavors = [fl];
+      }
+      renderModalBody();
+    }
+
+    function setActiveScoopSlot(idx) {
+      MODAL_STATE.activeScoopSlot = idx;
+      renderModalBody();
+    }
+
+    function pickServing(srv) {
+      MODAL_STATE.serving = srv;
+      renderModalBody();
+    }
+
+    function renderModalBody() {
+      const s = MODAL_STATE;
+      const item = s.item;
+      const isSoft = item.cat === "soft";
+      let html = "";
+
+      if (Array.isArray(item.sizes) && item.sizes.length) {
+        html += `
+          <div class="opt-section">
+            <div class="opt-title">اختر الحجم</div>
+            <div class="chips-wrap">
+              ${item.sizes.map((sz, idx) => `
+                <button type="button" class="chip ${s.sizeIndex === idx ? "selected" : ""}" onclick="pickSize(${idx})">
+                  ${sz.label} (${sz.price} ج.م)
+                </button>`).join("")}
+            </div>
+          </div>`;
+      }
+
+      if (s.isIceCream) {
+        html += `
+          <div class="opt-section">
+            <div class="opt-title">طريقة التقديم</div>
+            <div class="chips-wrap">
+              <button type="button" class="chip ${s.serving === "بسكوتة (كونو)" ? "selected" : ""}" onclick="pickServing('بسكوتة (كونو)')">🍦 بسكوتة (كونو)</button>
+              <button type="button" class="chip ${s.serving === "كوباية" ? "selected" : ""}" onclick="pickServing('كوباية')">🍨 كوباية</button>
+            </div>
+          </div>`;
+      }
+
+      if (item.needsFlavor) {
+        const totalFl = (MENU_DATA.flavors30 || []).length;
+        html += `<div class="opt-section">`;
+        if (s.isIceCream && s.scoopCount === 2) {
+          html += `
+            <div class="opt-title">اختر طعم البولتين من كل الفليفرات (${totalFl} طعم)</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+              <button type="button" class="chip ${s.activeScoopSlot === 0 ? "selected" : ""}" style="padding:9px;text-align:center;" onclick="setActiveScoopSlot(0)">
+                🍨 البولة الأولى: <strong>${s.flavors[0] || "اختر"}</strong>
+              </button>
+              <button type="button" class="chip ${s.activeScoopSlot === 1 ? "selected" : ""}" style="padding:9px;text-align:center;" onclick="setActiveScoopSlot(1)">
+                🍨 البولة الثانية: <strong>${s.flavors[1] || "اختر"}</strong>
+              </button>
+            </div>`;
+        } else {
+          html += `
+            <div class="opt-title">اختر الطعم المفضل من كل الفليفرات (${totalFl} طعم) — المختار: <span style="color:var(--accent);">${s.flavors[0] || ""}</span></div>`;
+        }
+        html += `
+          <input class="input" style="margin-bottom:9px;padding:8px 12px;font-size:13px;" value="${s.flavorSearch}" oninput="filterFlavorsInModal(this.value)" placeholder="🔍 ابحث في كل الفليفرات (بيستاشيو، لوتس، أوريو، مانجا...)">
+          <div id="flavorChipsWrap" class="chips-wrap" style="max-height:190px;overflow-y:auto;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:14px;">
+            ${renderFlavorChipsHTML()}
+          </div>
+        </div>`;
+      }
+
+      if (item.needsFruits) {
+        html += `
+          <div class="opt-section">
+            <div class="opt-title">اختر الفواكه الموسمية للميكس (اختر 2 أو أكثر)</div>
+            <div class="chips-wrap">
+              ${(MENU_DATA.seasonalFruits || []).map((fr) => `
+                <button type="button" class="chip ${s.fruits.includes(fr) ? "selected" : ""}" onclick="toggleFruit('${fr}')">${fr}</button>`).join("")}
+            </div>
+          </div>`;
+      }
+
+      if (!isSoft && !s.isIceCream) {
+        const sugars = ["بدون سكر", "خفيف", "مظبوط", "زيادة"];
+        html += `
+          <div class="opt-section">
+            <div class="opt-title">مستوى السكر</div>
+            <div class="chips-wrap">
+              ${sugars.map((sg) => `<button type="button" class="chip ${s.sugar === sg ? "selected" : ""}" onclick="pickSugar('${sg}')">${sg}</button>`).join("")}
+            </div>
+          </div>`;
+
+        if (MENU_DATA.addons && MENU_DATA.addons.length) {
+          html += `
+            <div class="opt-section">
+              <div class="opt-title">إضافات اختيارية (ADDS)</div>
+              <div class="chips-wrap">
+                ${MENU_DATA.addons.map((ad) => `
+                  <button type="button" class="chip ${s.addonIds.includes(ad.id) ? "selected" : ""}" onclick="toggleAddon('${ad.id}')">
+                    ${ad.nameAr} (+${ad.price} ج.م)
+                  </button>`).join("")}
+              </div>
+            </div>`;
+        }
+      }
+
+      html += `
+        <div class="opt-section">
+          <div class="opt-title">ملاحظة خاصة (اختياري)</div>
+          <input class="input" value="${s.note}" oninput="MODAL_STATE.note=this.value" placeholder="${s.isIceCream ? 'مثال: صوص شوكولاتة، بسكوتة إضافية...' : 'مثال: تلج أقل، بدون كريمة...'}">
+        </div>`;
+
+      document.getElementById("cmBody").innerHTML = html;
+      updateModalTotal();
+    }
+
+    function pickSize(idx) { MODAL_STATE.sizeIndex = idx; renderModalBody(); }
+    function pickSugar(sg) { MODAL_STATE.sugar = sg; renderModalBody(); }
+    function toggleFruit(fr) {
+      const i = MODAL_STATE.fruits.indexOf(fr);
+      if (i >= 0) MODAL_STATE.fruits.splice(i, 1);
+      else MODAL_STATE.fruits.push(fr);
+      renderModalBody();
+    }
+    function toggleAddon(id) {
+      const i = MODAL_STATE.addonIds.indexOf(id);
+      if (i >= 0) MODAL_STATE.addonIds.splice(i, 1);
+      else MODAL_STATE.addonIds.push(id);
+      renderModalBody();
+    }
+    function changeModalQty(d) {
+      MODAL_STATE.qty = Math.max(1, MODAL_STATE.qty + d);
+      updateModalTotal();
+    }
+
+    function calcModalUnitPrice() {
+      const s = MODAL_STATE;
+      const base = (s.item.sizes && s.item.sizes.length) ? Number(s.item.sizes[s.sizeIndex].price) : Number(s.item.price);
+      const addonsSum = s.addonIds.reduce((acc, aid) => {
+        const ad = MENU_DATA.addons.find((a) => a.id === aid);
+        return acc + (ad ? Number(ad.price) : 0);
+      }, 0);
+      return base + addonsSum;
+    }
+
+    function updateModalTotal() {
+      document.getElementById("cmQty").textContent = MODAL_STATE.qty;
+      document.getElementById("cmTotal").textContent = calcModalUnitPrice() * MODAL_STATE.qty;
+    }
+
+    function confirmAddCustom() {
+      const s = MODAL_STATE;
+      if (s.item.needsFruits && s.fruits.length === 0) {
+        showToast("اختر فاكهة واحدة على الأقل للميكس");
+        return;
+      }
+      const details = [];
+      if (s.item.sizes && s.item.sizes.length) details.push(s.item.sizes[s.sizeIndex].label);
+      if (s.serving) details.push(s.serving);
+      if (s.flavors && s.flavors.length) {
+        if (s.isIceCream && s.scoopCount === 2) {
+          details.push(`البولة 1: ${s.flavors[0] || ""} · البولة 2: ${s.flavors[1] || s.flavors[0] || ""}`);
+        } else {
+          details.push("طعم: " + s.flavors[0]);
+        }
+      }
+      if (s.fruits.length) details.push("ميكس: " + s.fruits.join(" + "));
+      if (s.sugar) details.push("سكر " + s.sugar);
+      const addonNames = s.addonIds.map((aid) => {
+        const ad = MENU_DATA.addons.find((a) => a.id === aid);
+        return ad ? ad.nameAr : "";
+      }).filter(Boolean);
+      if (addonNames.length) details.push("إضافات: " + addonNames.join("، "));
+      if (s.note.trim()) details.push("ملاحظة: " + s.note.trim());
+
+      const unitPrice = calcModalUnitPrice();
+      const key = `${s.item.id}|${details.join("|")}`;
+      const existing = CART.find((c) => c.key === key);
+      if (existing) {
+        existing.qty += s.qty;
+      } else {
+        CART.push({
+          key,
+          id: s.item.id,
+          cat: s.item.cat,
+          nameAr: s.item.nameAr,
+          unitPrice,
+          qty: s.qty,
+          details: details.join(" · "),
+        });
+      }
+      closeAllOverlays();
+      updateCartUI();
+      showToast(`تمت إضافة "${s.item.nameAr}" للسلة ✅`);
+    }
+
+    // ---- CART & CHECKOUT ----
+    function setOrderMode(mode) {
+      ORDER_MODE = mode;
+      document.getElementById("modeDelivery").classList.toggle("active", mode === "delivery");
+      document.getElementById("modePickup").classList.toggle("active", mode === "pickup");
+      document.getElementById("addressGroup").style.display = mode === "delivery" ? "block" : "none";
+      updateCartUI();
+    }
+
+    function changeCartQty(idx, delta) {
+      CART[idx].qty += delta;
+      if (CART[idx].qty <= 0) CART.splice(idx, 1);
+      updateCartUI();
+    }
+
+    function getCartTotals() {
+      const count = CART.reduce((a, b) => a + b.qty, 0);
+      const subtotal = CART.reduce((a, b) => a + b.unitPrice * b.qty, 0);
+      const fee = ORDER_MODE === "delivery" && count > 0 ? Number(SETTINGS.deliveryFee || 15) : 0;
+      return { count, subtotal, fee, total: subtotal + fee };
+    }
+
+    function updateCartUI() {
+      const { count, subtotal, fee, total } = getCartTotals();
+      document.getElementById("hdrCartCount").textContent = count;
+      document.getElementById("fcCount").textContent = count;
+      document.getElementById("fcTotal").textContent = total + " ج.م";
+      document.getElementById("floatingCart").classList.toggle("visible", count > 0);
+
+      // Min order box
+      const minBox = document.getElementById("minOrderBox");
+      const minOrder = Number(SETTINGS.minOrder || 50);
+      if (ORDER_MODE === "delivery") {
+        minBox.style.display = "block";
+        const pct = Math.min(100, Math.round((subtotal / minOrder) * 100));
+        const rem = Math.max(0, minOrder - subtotal);
+        minBox.innerHTML = rem > 0
+          ? `<span>باقي <strong>${rem} ج.م</strong> للوصول للحد الأدنى للتوصيل (${minOrder} ج.م) داخل مدينة أسيوط فقط</span>
+             <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`
+          : `<span style="color:var(--success);">✅ وصلت للحد الأدنى للتوصيل! رسوم التوصيل ${SETTINGS.deliveryFee} ج.م داخل مدينة أسيوط فقط.</span>
+             <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>`;
+      } else {
+        minBox.style.display = "block";
+        minBox.innerHTML = `<span style="color:var(--success);">🏪 الاستلام من الفرع مجاناً بدون حد أدنى · ${SETTINGS.address}</span>`;
+      }
+
+      // Items list
+      const list = document.getElementById("cartItemsList");
+      if (!CART.length) {
+        list.innerHTML = `<div style="text-align:center;padding:22px;color:var(--text-muted);font-weight:700;">السلة فاضية حالياً — أضف مشروباتك المفضلة ☕</div>`;
+      } else {
+        list.innerHTML = CART.map((c, idx) => `
+          <div class="cart-item-row">
+            <div style="flex:1;">
+              <div style="font-weight:800;font-size:14.5px;">${c.nameAr}</div>
+              ${c.details ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${c.details}</div>` : ""}
+              <div style="font-size:13px;font-weight:800;color:var(--brand);margin-top:3px;">${c.unitPrice * c.qty} ج.م</div>
+            </div>
+            <div class="qty-ctrl">
+              <button onclick="changeCartQty(${idx}, -1)">−</button>
+              <span style="min-width:20px;text-align:center;font-weight:900;">${c.qty}</span>
+              <button onclick="changeCartQty(${idx}, 1)">+</button>
+            </div>
+          </div>`).join("");
+      }
+
+      document.getElementById("sumSubtotal").textContent = subtotal + " ج.م";
+      document.getElementById("sumDelivery").textContent = ORDER_MODE === "delivery" ? fee + " ج.م" : "مجاناً";
+      document.getElementById("sumTotal").textContent = total + " ج.م";
+    }
+
+    function openCart() {
+      updateCartUI();
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("cartDrawer").classList.add("open");
+    }
+
+    function closeAllOverlays() {
+      document.getElementById("overlay").classList.remove("open");
+      document.getElementById("customModal").classList.remove("open");
+      document.getElementById("cartDrawer").classList.remove("open");
+    }
+
+    function buildWhatsAppMessage(orderCode, cust) {
+      const { subtotal, fee, total } = getCartTotals();
+      let msg = `*☕ طلب جديد من موقع ON WAY – أسيوط*\n`;
+      if (orderCode) msg += `*رقم الطلب:* #${orderCode}\n`;
+      msg += `*نوع الطلب:* ${ORDER_MODE === "delivery" ? "🛵 توصيل (داخل مدينة أسيوط)" : "🏪 استلام من الفرع"}\n`;
+      msg += `━━━━━━━━━━━━━━\n`;
+      CART.forEach((c, i) => {
+        msg += `${i + 1}. *${c.nameAr}* × ${c.qty} = ${c.unitPrice * c.qty} ج.م\n`;
+        if (c.details) msg += `   ↳ ${c.details}\n`;
+      });
+      msg += `━━━━━━━━━━━━━━\n`;
+      msg += `*المجموع:* ${subtotal} ج.م\n`;
+      msg += `*رسوم التوصيل:* ${ORDER_MODE === "delivery" ? fee + " ج.م" : "مجاناً (استلام من الفرع)"}\n`;
+      msg += `*الإجمالي النهائي:* ${total} ج.م\n`;
+      msg += `━━━━━━━━━━━━━━\n`;
+      msg += `*الاسم:* ${cust.name}\n`;
+      msg += `*الموبايل:* ${cust.phone}\n`;
+      if (ORDER_MODE === "delivery") msg += `*العنوان:* ${cust.address}\n`;
+      if (cust.notes) msg += `*ملاحظات:* ${cust.notes}\n`;
+      msg += `\n_الدفع عند الاستلام · ON WAY Always on your way_`;
+      return msg;
+    }
+
+    function validateOrderForm() {
+      if (SETTINGS.storeOpen === false) {
+        showToast(SETTINGS.closedMessage || "الكافيه مغلق حالياً");
+        return null;
+      }
+      if (!CART.length) {
+        showToast("أضف مشروبات للسلة الأول ☕");
+        return null;
+      }
+      const { subtotal } = getCartTotals();
+      const minOrder = Number(SETTINGS.minOrder || 50);
+      if (ORDER_MODE === "delivery" && subtotal < minOrder) {
+        showToast(`الحد الأدنى للتوصيل ${minOrder} ج.م (أو اختر الاستلام من الفرع)`);
+        return null;
+      }
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const notes = document.getElementById("custNotes").value.trim();
+      if (!name || !phone) {
+        showToast("اكتب الاسم ورقم الموبايل لإتمام الطلب");
+        return null;
+      }
+      if (ORDER_MODE === "delivery" && !address) {
+        showToast("اكتب العنوان بالتفصيل داخل مدينة أسيوط");
+        return null;
+      }
+      return { name, phone, address, notes };
+    }
+
+    async function submitOrder() {
+      const cust = validateOrderForm();
+      if (!cust) return;
+
+      const btn = document.getElementById("sendWaBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري تسجيل الطلب...";
+
+      const { subtotal, fee, total } = getCartTotals();
+      // Save customer details locally for next visit convenience
+      try { localStorage.setItem("onway_last_cust", JSON.stringify(cust)); } catch (_) {}
+
+      // Log order into Manager Analytics / Orders DB (Cloud + Local)
+      const savedOrder = await ONWAY_STORE.createOrder({
+        customerName: cust.name,
+        customerPhone: cust.phone,
+        customerAddress: ORDER_MODE === "delivery" ? cust.address : "استلام من الفرع – 150 شارع النيل",
+        notes: cust.notes,
+        mode: ORDER_MODE,
+        items: CART.map((c) => ({
+          id: c.id,
+          cat: c.cat,
+          nameAr: c.nameAr,
+          qty: c.qty,
+          unitPrice: c.unitPrice,
+          lineTotal: c.unitPrice * c.qty,
+          details: c.details,
+        })),
+        subtotal,
+        deliveryFee: fee,
+        total,
+      });
+
+      const msg = buildWhatsAppMessage(savedOrder.orderCode, cust);
+      const waNum = (SETTINGS.whatsappNumber || "201201111945").replace(/\D/g, "");
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, "_blank");
+
+      btn.disabled = false;
+      btn.textContent = "💬 إرسال الطلب على واتساب";
+      showToast(`تم تسجيل الطلب #${savedOrder.orderCode} وفتح واتساب ✅`);
+    }
+
+    function copyOrderText() {
+      const cust = validateOrderForm();
+      if (!cust) return;
+      const msg = buildWhatsAppMessage("", cust);
+      navigator.clipboard.writeText(msg).then(
+        () => showToast("تم نسخ تفاصيل الطلب ✅"),
+        () => showToast("تعذر النسخ تلقائياً")
+      );
+    }
+
+    // Header shadow on scroll
+    window.addEventListener("scroll", () => {
+      document.getElementById("siteHeader").classList.toggle("scrolled", window.scrollY > 12);
+    }, { passive: true });
+
+    // Init App
+    (async function init() {
+      const theme = ONWAY_STORE.initTheme();
+      document.getElementById("themeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
+
+      // Prefill saved customer info
+      try {
+        const last = JSON.parse(localStorage.getItem("onway_last_cust") || "null");
+        if (last) {
+          document.getElementById("custName").value = last.name || "";
+          document.getElementById("custPhone").value = last.phone || "";
+          document.getElementById("custAddress").value = last.address || "";
+        }
+      } catch (_) {}
+
+      // Render immediately from cache/defaults for instant 120fps first paint
+      applySettingsToUI();
+      renderCategoryStrip();
+      renderMenu();
+      updateCartUI();
+
+      // Then fetch latest live updates from Cloud DB (if Manager enabled Firebase Sync)
+      try {
+        const [liveSettings, liveMenu] = await Promise.all([
+          ONWAY_STORE.loadSettings(),
+          ONWAY_STORE.loadMenu(),
+        ]);
+        SETTINGS = liveSettings;
+        MENU_DATA = liveMenu;
+        applySettingsToUI();
+        renderCategoryStrip();
+        renderMenu();
+        updateCartUI();
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
