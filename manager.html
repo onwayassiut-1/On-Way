@@ -38,6 +38,56 @@
       cursor: pointer;
     }
     [data-theme="dark"] .coupon-code-pill { color: #f6efe8; }
+    .schedule-live-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .schedule-live-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .live-pill-open {
+      background: rgba(25, 135, 84, 0.14);
+      color: var(--success);
+      border: 1px solid rgba(25, 135, 84, 0.35);
+    }
+    .live-pill-closed {
+      background: rgba(217, 56, 30, 0.13);
+      color: var(--danger);
+      border: 1px solid rgba(217, 56, 30, 0.35);
+    }
+    .hours-shortcut-box {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
   </style>
 </head>
 <body>
@@ -96,6 +146,7 @@
         <button class="mgr-tab" data-tab="orders" onclick="switchTab('orders')">الطلبات <span id="newOrdersBadge" class="status-badge st-new" style="display:none;">0</span></button>
         <button class="mgr-tab" data-tab="menu" onclick="switchTab('menu')">تعديل المنيو والأسعار</button>
         <button class="mgr-tab" data-tab="promos" onclick="switchTab('promos')">العروض والكوبونات</button>
+        <button class="mgr-tab" data-tab="hours" onclick="switchTab('hours')">مواعيد التشغيل والدليفري</button>
         <button class="mgr-tab" data-tab="settings" onclick="switchTab('settings')">الإعدادات والربط والأمان</button>
       </div>
 
@@ -286,22 +337,105 @@
         </div>
       </section>
 
+      <!-- ==================== TAB 3.75: OPERATING & DELIVERY HOURS ==================== -->
+      <section id="tab_hours" class="mgr-section" style="display:none;">
+        <!-- Live Status Preview -->
+        <div class="schedule-live-grid">
+          <div class="schedule-live-card">
+            <div>
+              <div style="font-size:12px;color:var(--text-muted);font-weight:700;">حالة الموقع للعملاء الآن</div>
+              <div id="liveStoreMeta" style="font-size:14px;font-weight:900;margin-top:3px;">جاري التحميل...</div>
+            </div>
+            <span id="liveStoreBadge" class="live-pill live-pill-open">شغال</span>
+          </div>
+          <div class="schedule-live-card">
+            <div>
+              <div style="font-size:12px;color:var(--text-muted);font-weight:700;">حالة الدليفري للعملاء الآن</div>
+              <div id="liveDeliveryMeta" style="font-size:14px;font-weight:900;margin-top:3px;">جاري التحميل...</div>
+            </div>
+            <span id="liveDeliveryBadge" class="live-pill live-pill-open">متاح</span>
+          </div>
+        </div>
+
+        <div class="panel-grid-2">
+          <!-- Store Operating Hours Card -->
+          <div class="panel-card">
+            <h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">مواعيد تشغيل الموقع والمكان</h3>
+            <p style="margin:0 0 14px;font-size:12.5px;color:var(--text-muted);font-weight:600;">
+              تقدر تخلّي الموقع يشتغل ويقفل تلقائياً حسب مواعيدك اليومية (حتى لو بتقفل بعد نص الليل)، أو تفتحه وتقفله يدوياً في أي وقت.
+            </p>
+            <div class="field-group">
+              <label>طريقة التحكم في تشغيل الموقع</label>
+              <select id="setStoreMode" class="input" onchange="updateSchedulePreview()">
+                <option value="auto">تلقائي حسب المواعيد المحددة</option>
+                <option value="open">مفتوح دائماً (تحكم يدوي)</option>
+                <option value="closed">مغلق مؤقتاً (تحكم يدوي)</option>
+              </select>
+            </div>
+            <div id="storeHoursTimesRow" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="field-group">
+                <label>وقت الفتح (من الساعة)</label>
+                <input id="setStoreOpenTime" class="input" type="time" value="10:00" onchange="updateSchedulePreview()">
+              </div>
+              <div class="field-group">
+                <label>وقت الإغلاق (حتى الساعة)</label>
+                <input id="setStoreCloseTime" class="input" type="time" value="02:00" onchange="updateSchedulePreview()">
+              </div>
+            </div>
+            <div class="field-group">
+              <label>رسالة الإغلاق (تظهر للعميل لما الموقع يكون مغلق)</label>
+              <input id="setClosedMsg" class="input" placeholder="مثال: الكافيه مغلق حالياً – نستقبلكم يومياً في 150 شارع النيل">
+            </div>
+          </div>
+
+          <!-- Delivery Hours Card -->
+          <div class="panel-card">
+            <h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">مواعيد خدمة التوصيل (الدليفري)</h3>
+            <p style="margin:0 0 14px;font-size:12.5px;color:var(--text-muted);font-weight:600;">
+              حدد مواعيد الدليفري؛ لو عميل حاول يطلب توصيل قبل أو بعد الميعاد بتظهرله الرسالة والمواعيد مع خيار الاستلام من الفرع.
+            </p>
+            <div class="field-group">
+              <label>طريقة التحكم في الدليفري</label>
+              <select id="setDeliveryMode" class="input" onchange="updateSchedulePreview()">
+                <option value="auto">تلقائي حسب مواعيد الدليفري</option>
+                <option value="open">شغال دائماً (طول ما المكان مفتوح)</option>
+                <option value="closed">موقوف مؤقتاً (استلام من الفرع فقط)</option>
+              </select>
+            </div>
+            <div id="deliveryHoursTimesRow" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="field-group">
+                <label>بداية الدليفري (من الساعة)</label>
+                <input id="setDeliveryStartTime" class="input" type="time" value="12:00" onchange="updateSchedulePreview()">
+              </div>
+              <div class="field-group">
+                <label>نهاية الدليفري (حتى الساعة)</label>
+                <input id="setDeliveryEndTime" class="input" type="time" value="01:00" onchange="updateSchedulePreview()">
+              </div>
+            </div>
+            <div class="field-group">
+              <label>رسالة انتظار الدليفري (تظهر للعميل خارج مواعيد التوصيل)</label>
+              <textarea id="setDeliveryClosedMsg" class="input" rows="2" placeholder="مثال: الدليفري غير متاح حالياً، انتظر بدء مواعيد التوصيل أو اختر الاستلام من الفرع الآن."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="font-size:12.5px;color:var(--text-muted);font-weight:700;">
+            توقيت الحساب التلقائي مضبوط على توقيت مصر (أسيوط) · آخر فحص: <span id="liveEgyptClock">--:--</span>
+          </div>
+          <button class="btn-primary" style="min-width:240px;" onclick="saveScheduleSettings()">حفظ مواعيد التشغيل والدليفري</button>
+        </div>
+      </section>
+
       <!-- ==================== TAB 4: SETTINGS, CLOUD SYNC, SECURITY & QR ==================== -->
       <section id="tab_settings" class="mgr-section" style="display:none;">
         <div class="panel-grid-2">
           <!-- Store Info -->
           <div class="panel-card">
             <h3 style="margin:0 0 14px;font-size:18px;font-weight:900;">إعدادات المكان والتوصيل</h3>
-            <div class="field-group">
-              <label>حالة استقبال الطلبات الآن</label>
-              <select id="setStoreOpen" class="input">
-                <option value="true">مفتوح لاستقبال الطلبات</option>
-                <option value="false">مغلق مؤقتاً</option>
-              </select>
-            </div>
-            <div class="field-group">
-              <label>رسالة الإغلاق (تظهر عند الغلق فقط)</label>
-              <input id="setClosedMsg" class="input">
+            <div class="hours-shortcut-box">
+              <span>التحكم في تشغيل الموقع ومواعيد الدليفري بقى في خانة مستقلة</span>
+              <button type="button" class="btn-secondary" style="padding:5px 11px;font-size:12px;" onclick="switchTab('hours')">فتح مواعيد التشغيل والدليفري</button>
             </div>
             <div class="field-group">
               <label>الشريط الترويجي أعلى الموقع</label>
@@ -867,6 +1001,7 @@
           renderAnalytics();
           renderOrders();
           renderCouponsList();
+          updateSchedulePreview();
         }
       }, 25000);
     }
@@ -902,6 +1037,7 @@
       document.getElementById("tab_" + tab).style.display = "block";
       if (tab === "analytics") renderAnalytics();
       if (tab === "promos") renderPromosTab();
+      if (tab === "hours") updateSchedulePreview();
     }
 
     // ---- ANALYTICS ----
@@ -1482,11 +1618,150 @@
       showToast("تم حفظ أسعار الإضافات");
     }
 
+    // ---- OPERATING & DELIVERY SCHEDULE ----
+    function getMgrEgyptMinsNow() {
+      try {
+        const parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Africa/Cairo",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).formatToParts(new Date());
+        const h = Number((parts.find((p) => p.type === "hour") || {}).value);
+        const m = Number((parts.find((p) => p.type === "minute") || {}).value);
+        if (!isNaN(h) && !isNaN(m)) return (h % 24) * 60 + m;
+      } catch (_) {}
+      const d = new Date();
+      return d.getHours() * 60 + d.getMinutes();
+    }
+
+    function parseMgrHHMM(str) {
+      if (!str || typeof str !== "string" || !str.includes(":")) return null;
+      const [h, m] = str.split(":").map(Number);
+      if (isNaN(h) || isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function formatMgrTimeAr(str) {
+      const mins = parseMgrHHMM(str);
+      if (mins === null) return "";
+      const h24 = Math.floor(mins / 60) % 24;
+      const m = mins % 60;
+      const suffix = h24 >= 12 ? "م" : "ص";
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${h12}:${String(m).padStart(2, "0")} ${suffix}`;
+    }
+
+    function isMgrWithinWindow(startStr, endStr) {
+      const s = parseMgrHHMM(startStr);
+      const e = parseMgrHHMM(endStr);
+      if (s === null || e === null || s === e) return true;
+      const now = getMgrEgyptMinsNow();
+      return s < e ? (now >= s && now < e) : (now >= s || now < e);
+    }
+
+    function updateSchedulePreview() {
+      const sModeEl = document.getElementById("setStoreMode");
+      const dModeEl = document.getElementById("setDeliveryMode");
+      if (!sModeEl || !dModeEl) return;
+
+      const sMode = sModeEl.value;
+      const sOpen = document.getElementById("setStoreOpenTime").value || "10:00";
+      const sClose = document.getElementById("setStoreCloseTime").value || "02:00";
+
+      const dMode = dModeEl.value;
+      const dStart = document.getElementById("setDeliveryStartTime").value || "12:00";
+      const dEnd = document.getElementById("setDeliveryEndTime").value || "01:00";
+
+      // Dim time inputs subtly when manual override is selected
+      const sRow = document.getElementById("storeHoursTimesRow");
+      const dRow = document.getElementById("deliveryHoursTimesRow");
+      if (sRow) sRow.style.opacity = sMode === "auto" ? "1" : "0.55";
+      if (dRow) dRow.style.opacity = dMode === "auto" ? "1" : "0.55";
+
+      let storeIsOpen = true;
+      if (sMode === "closed") storeIsOpen = false;
+      else if (sMode === "open") storeIsOpen = true;
+      else storeIsOpen = isMgrWithinWindow(sOpen, sClose);
+
+      let delIsAvail = true;
+      if (!storeIsOpen) delIsAvail = false;
+      else if (dMode === "closed") delIsAvail = false;
+      else if (dMode === "open") delIsAvail = true;
+      else delIsAvail = isMgrWithinWindow(dStart, dEnd);
+
+      const sBadge = document.getElementById("liveStoreBadge");
+      const sMeta = document.getElementById("liveStoreMeta");
+      sBadge.textContent = storeIsOpen ? "شغال الآن" : "مغلق الآن";
+      sBadge.className = "live-pill " + (storeIsOpen ? "live-pill-open" : "live-pill-closed");
+      if (sMode === "auto") {
+        sMeta.textContent = `تلقائي · من ${formatMgrTimeAr(sOpen)} حتى ${formatMgrTimeAr(sClose)}`;
+      } else if (sMode === "open") {
+        sMeta.textContent = "تحكم يدوي · مفتوح دائماً";
+      } else {
+        sMeta.textContent = "تحكم يدوي · مغلق مؤقتاً";
+      }
+
+      const dBadge = document.getElementById("liveDeliveryBadge");
+      const dMeta = document.getElementById("liveDeliveryMeta");
+      dBadge.textContent = delIsAvail ? "الدليفري متاح" : "الدليفري متوقف";
+      dBadge.className = "live-pill " + (delIsAvail ? "live-pill-open" : "live-pill-closed");
+      if (!storeIsOpen) {
+        dMeta.textContent = "متوقف لأن الموقع مغلق حالياً";
+      } else if (dMode === "auto") {
+        dMeta.textContent = `تلقائي · من ${formatMgrTimeAr(dStart)} حتى ${formatMgrTimeAr(dEnd)}`;
+      } else if (dMode === "open") {
+        dMeta.textContent = "تحكم يدوي · شغال دائماً";
+      } else {
+        dMeta.textContent = "تحكم يدوي · استلام من الفرع فقط";
+      }
+
+      const nowMins = getMgrEgyptMinsNow();
+      const clockStr = formatMgrTimeAr(`${String(Math.floor(nowMins / 60)).padStart(2, "0")}:${String(nowMins % 60).padStart(2, "0")}`);
+      const clkEl = document.getElementById("liveEgyptClock");
+      if (clkEl) clkEl.textContent = clockStr;
+    }
+
+    async function saveScheduleSettings() {
+      const storeMode = document.getElementById("setStoreMode").value;
+      const storeOpenTime = document.getElementById("setStoreOpenTime").value || "10:00";
+      const storeCloseTime = document.getElementById("setStoreCloseTime").value || "02:00";
+      const closedMessage = document.getElementById("setClosedMsg").value.trim();
+
+      const deliveryMode = document.getElementById("setDeliveryMode").value;
+      const deliveryStartTime = document.getElementById("setDeliveryStartTime").value || "12:00";
+      const deliveryEndTime = document.getElementById("setDeliveryEndTime").value || "01:00";
+      const deliveryClosedMessage = document.getElementById("setDeliveryClosedMsg").value.trim();
+
+      SETTINGS = await ONWAY_STORE.saveSettings(Object.assign({}, SETTINGS, {
+        storeOpen: storeMode !== "closed",
+        storeMode,
+        storeOpenTime,
+        storeCloseTime,
+        closedMessage,
+        deliveryMode,
+        deliveryStartTime,
+        deliveryEndTime,
+        deliveryClosedMessage,
+      }));
+      updateSchedulePreview();
+      showToast("تم حفظ مواعيد التشغيل والدليفري بنجاح");
+    }
+
     // ---- SETTINGS, CLOUD & SECURITY ----
     function populateSettingsForm() {
       const s = SETTINGS;
-      document.getElementById("setStoreOpen").value = s.storeOpen === false ? "false" : "true";
+      document.getElementById("setStoreMode").value = s.storeMode || (s.storeOpen === false ? "closed" : "open");
+      document.getElementById("setStoreOpenTime").value = s.storeOpenTime || "10:00";
+      document.getElementById("setStoreCloseTime").value = s.storeCloseTime || "02:00";
       document.getElementById("setClosedMsg").value = s.closedMessage || "";
+
+      document.getElementById("setDeliveryMode").value = s.deliveryMode || "open";
+      document.getElementById("setDeliveryStartTime").value = s.deliveryStartTime || "12:00";
+      document.getElementById("setDeliveryEndTime").value = s.deliveryEndTime || "01:00";
+      document.getElementById("setDeliveryClosedMsg").value = s.deliveryClosedMessage || "";
+      updateSchedulePreview();
+
       document.getElementById("setPromoBanner").value = s.promoBanner || "";
       document.getElementById("setDeliveryFee").value = s.deliveryFee ?? 15;
       document.getElementById("setMinOrder").value = s.minOrder ?? 50;
@@ -1499,15 +1774,13 @@
     }
 
     async function saveStoreSettings() {
-      SETTINGS = await ONWAY_STORE.saveSettings({
-        storeOpen: document.getElementById("setStoreOpen").value === "true",
-        closedMessage: document.getElementById("setClosedMsg").value.trim(),
+      SETTINGS = await ONWAY_STORE.saveSettings(Object.assign({}, SETTINGS, {
         promoBanner: document.getElementById("setPromoBanner").value.trim(),
         deliveryFee: Math.max(0, Number(document.getElementById("setDeliveryFee").value || 0)),
         minOrder: Math.max(0, Number(document.getElementById("setMinOrder").value || 0)),
         whatsappNumber: document.getElementById("setWaNum").value.replace(/\D/g, ""),
         address: document.getElementById("setAddress").value.trim(),
-      });
+      }));
       showToast("تم حفظ إعدادات المكان بنجاح");
     }
 

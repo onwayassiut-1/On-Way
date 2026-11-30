@@ -164,6 +164,41 @@
       border-radius: 8px;
       cursor: pointer;
     }
+    /* Schedule & Delivery Hours Notice */
+    .schedule-notice-box {
+      margin: 10px 0 12px;
+      padding: 12px 13px;
+      border-radius: 14px;
+      background: rgba(217,56,30,0.09);
+      border: 1.5px solid rgba(217,56,30,0.34);
+      color: var(--text);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    .schedule-notice-title {
+      font-weight: 900;
+      font-size: 13.5px;
+      color: var(--danger);
+      margin-bottom: 4px;
+    }
+    .schedule-notice-hours {
+      font-weight: 800;
+      color: var(--brand-deep);
+      margin-top: 4px;
+    }
+    [data-theme="dark"] .schedule-notice-hours { color: #f6efe8; }
+    .schedule-switch-btn {
+      margin-top: 9px;
+      border: none;
+      background: var(--brand);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -211,6 +246,8 @@
         <div class="hero-pills">
           <span class="hero-pill"><span id="heroAddress">150 شارع النيل، بجوار فندق أسيوطيل – أسيوط</span></span>
           <span class="hero-pill"><span id="heroDeliveryInfo">التوصيل 15 ج.م · الحد الأدنى 50 ج.م</span></span>
+          <span id="heroStoreHoursPill" class="hero-pill" style="display:none;"></span>
+          <span id="heroDeliveryHoursPill" class="hero-pill" style="display:none;"></span>
           <span class="hero-pill"><span id="heroSocial">@OnWayCafeAssiut</span></span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
@@ -322,6 +359,8 @@
         <button id="modeDelivery" class="mode-btn active" onclick="setOrderMode('delivery')">توصيل (15 ج.م)</button>
         <button id="modePickup" class="mode-btn" onclick="setOrderMode('pickup')">استلام من الفرع (مجاناً)</button>
       </div>
+
+      <div id="scheduleNoticeBox" class="schedule-notice-box" style="display:none;"></div>
 
       <div id="minOrderBox" class="min-order-box"></div>
 
@@ -461,6 +500,93 @@
       document.getElementById("themeBtn").innerHTML = next === "dark" ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>' : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     }
 
+    // ---- AUTOMATIC SCHEDULE ENGINE (Egypt / Cairo Time) ----
+    function getEgyptMinutesNow() {
+      try {
+        const parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Africa/Cairo",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).formatToParts(new Date());
+        const h = Number((parts.find((p) => p.type === "hour") || {}).value);
+        const m = Number((parts.find((p) => p.type === "minute") || {}).value);
+        if (!isNaN(h) && !isNaN(m)) return (h % 24) * 60 + m;
+      } catch (_) {}
+      const d = new Date();
+      return d.getHours() * 60 + d.getMinutes();
+    }
+
+    function parseHHMM(str) {
+      if (!str || typeof str !== "string" || !str.includes(":")) return null;
+      const [h, m] = str.split(":").map(Number);
+      if (isNaN(h) || isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function formatTimeArabic(str) {
+      const mins = parseHHMM(str);
+      if (mins === null) return "";
+      const h24 = Math.floor(mins / 60) % 24;
+      const m = mins % 60;
+      const suffix = h24 >= 12 ? "م" : "ص";
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${h12}:${String(m).padStart(2, "0")} ${suffix}`;
+    }
+
+    function isWithinTimeWindow(startStr, endStr) {
+      const s = parseHHMM(startStr);
+      const e = parseHHMM(endStr);
+      if (s === null || e === null) return true;
+      if (s === e) return true;
+      const now = getEgyptMinutesNow();
+      if (s < e) return now >= s && now < e;
+      // Overnight schedule (e.g., 10:00 AM to 2:00 AM)
+      return now >= s || now < e;
+    }
+
+    function getStoreLiveStatus() {
+      const s = SETTINGS || {};
+      const mode = s.storeMode || (s.storeOpen === false ? "closed" : "open");
+      const openTime = s.storeOpenTime || "";
+      const closeTime = s.storeCloseTime || "";
+      const hasRange = Boolean(parseHHMM(openTime) !== null && parseHHMM(closeTime) !== null);
+      const rangeText = hasRange ? `من ${formatTimeArabic(openTime)} حتى ${formatTimeArabic(closeTime)}` : "";
+
+      let isOpen = true;
+      if (mode === "closed") isOpen = false;
+      else if (mode === "open") isOpen = true;
+      else if (mode === "auto") isOpen = hasRange ? isWithinTimeWindow(openTime, closeTime) : (s.storeOpen !== false);
+
+      let closedReason = s.closedMessage || "الكافيه مغلق حالياً، نستقبلكم قريباً";
+      if (mode === "auto" && !isOpen && rangeText) {
+        closedReason = s.closedMessage
+          ? `${s.closedMessage} · مواعيد العمل ${rangeText}`
+          : `المكان مغلق حالياً · مواعيد العمل يومياً ${rangeText}`;
+      }
+      return { isOpen, mode, openTime, closeTime, hasRange, rangeText, closedReason };
+    }
+
+    function getDeliveryLiveStatus() {
+      const s = SETTINGS || {};
+      const storeSt = getStoreLiveStatus();
+      const mode = s.deliveryMode || "open";
+      const startTime = s.deliveryStartTime || "";
+      const endTime = s.deliveryEndTime || "";
+      const hasRange = Boolean(parseHHMM(startTime) !== null && parseHHMM(endTime) !== null);
+      const rangeText = hasRange ? `من ${formatTimeArabic(startTime)} حتى ${formatTimeArabic(endTime)}` : "";
+
+      let isAvailable = true;
+      if (!storeSt.isOpen) isAvailable = false;
+      else if (mode === "closed") isAvailable = false;
+      else if (mode === "open") isAvailable = true;
+      else if (mode === "auto") isAvailable = hasRange ? isWithinTimeWindow(startTime, endTime) : true;
+
+      const customMsg = (s.deliveryClosedMessage || "").trim();
+      let closedMsg = customMsg || "خدمة التوصيل غير متاحة في الوقت الحالي، يمكنك الانتظار أو اختيار الاستلام من الفرع.";
+      return { isAvailable, mode, startTime, endTime, hasRange, rangeText, closedMsg, storeOpen: storeSt.isOpen };
+    }
+
     function applySettingsToUI() {
       const s = SETTINGS;
       document.title = `${s.brandName || "ON WAY"} – ${s.brandSub || "Coffee & More · أسيوط"}`;
@@ -479,19 +605,56 @@
       document.getElementById("drawerSubNote").textContent = `رسوم التوصيل ${s.deliveryFee} ج.م · الحد الأدنى ${s.minOrder} ج.م · ${s.deliveryZoneNote || "داخل مدينة أسيوط فقط"}`;
       document.getElementById("paymentNoteFoot").textContent = s.paymentNote || "الدفع عند الاستلام · هنأكد معاك الطلب على واتساب";
 
+      const storeSt = getStoreLiveStatus();
+      const delSt = getDeliveryLiveStatus();
+
+      const storePill = document.getElementById("heroStoreHoursPill");
+      if (storePill) {
+        if (storeSt.mode === "auto" && storeSt.hasRange) {
+          storePill.style.display = "inline-flex";
+          storePill.textContent = `مواعيد العمل: ${storeSt.rangeText}`;
+        } else {
+          storePill.style.display = "none";
+        }
+      }
+
+      const delPill = document.getElementById("heroDeliveryHoursPill");
+      if (delPill) {
+        if (delSt.mode === "auto" && delSt.hasRange) {
+          delPill.style.display = "inline-flex";
+          delPill.textContent = `مواعيد الدليفري: ${delSt.rangeText}`;
+        } else if (delSt.mode === "closed") {
+          delPill.style.display = "inline-flex";
+          delPill.textContent = "الدليفري متوقف مؤقتاً · استلام من الفرع متاح";
+        } else {
+          delPill.style.display = "none";
+        }
+      }
+
+      const modeDelBtn = document.getElementById("modeDelivery");
+      if (modeDelBtn) {
+        modeDelBtn.textContent = delSt.isAvailable
+          ? `توصيل (${s.deliveryFee} ج.م)`
+          : `توصيل (غير متاح الآن)`;
+      }
+
       const promo = document.getElementById("promoBar");
       const dot = document.getElementById("storeStatusDot");
       const stText = document.getElementById("storeStatusText");
-      if (s.storeOpen === false) {
+      if (!storeSt.isOpen) {
         promo.classList.add("closed-alert");
-        promo.textContent = s.closedMessage || "الكافيه مغلق حالياً، نستقبلكم قريباً!";
+        promo.textContent = storeSt.closedReason;
         dot.classList.add("closed");
-        stText.textContent = "مغلق حالياً · يمكنك تصفح المنيو";
+        stText.textContent = storeSt.mode === "auto" && storeSt.hasRange
+          ? `مغلق الآن · مواعيد العمل ${storeSt.rangeText}`
+          : "مغلق حالياً · يمكنك تصفح المنيو";
       } else {
         promo.classList.remove("closed-alert");
         promo.textContent = s.promoBanner || `رسوم التوصيل ${s.deliveryFee} ج.م · الحد الأدنى ${s.minOrder} ج.م · ${s.deliveryZoneNote}`;
         dot.classList.remove("closed");
-        stText.textContent = "مفتوح الآن للطلبات · أسيوط";
+        stText.textContent = storeSt.mode === "auto" && storeSt.hasRange
+          ? `مفتوح الآن للطلبات · حتى ${formatTimeArabic(storeSt.closeTime)}`
+          : "مفتوح الآن للطلبات · أسيوط";
       }
     }
 
@@ -1119,6 +1282,36 @@
       document.getElementById("fcTotal").textContent = total + " ج.م";
       document.getElementById("floatingCart").classList.toggle("visible", count > 0);
 
+      // Store & Delivery schedule notice box
+      const storeSt = getStoreLiveStatus();
+      const delSt = getDeliveryLiveStatus();
+      const noticeBox = document.getElementById("scheduleNoticeBox");
+      const sendBtn = document.getElementById("sendWaBtn");
+      if (noticeBox) {
+        if (!storeSt.isOpen) {
+          noticeBox.style.display = "block";
+          noticeBox.innerHTML = `
+            <div class="schedule-notice-title">الموقع مغلق حالياً لاستقبال الطلبات</div>
+            <div>${SETTINGS.closedMessage || "نستقبلكم قريباً خلال مواعيد العمل الرسمية."}</div>
+            ${storeSt.hasRange && storeSt.mode === "auto" ? `<div class="schedule-notice-hours">مواعيد العمل: ${storeSt.rangeText}</div>` : ""}`;
+        } else if (ORDER_MODE === "delivery" && !delSt.isAvailable) {
+          noticeBox.style.display = "block";
+          noticeBox.innerHTML = `
+            <div class="schedule-notice-title">الدليفري غير متاح في الوقت الحالي</div>
+            <div>${delSt.closedMsg}</div>
+            ${delSt.hasRange && delSt.mode === "auto" ? `<div class="schedule-notice-hours">مواعيد الدليفري: ${delSt.rangeText}</div>` : ""}
+            <button type="button" class="schedule-switch-btn" onclick="setOrderMode('pickup')">التحويل للاستلام من الفرع الآن</button>`;
+        } else {
+          noticeBox.style.display = "none";
+          noticeBox.innerHTML = "";
+        }
+      }
+      if (sendBtn && !sendBtn.disabled) {
+        if (!storeSt.isOpen) sendBtn.textContent = "الموقع مغلق حالياً";
+        else if (ORDER_MODE === "delivery" && !delSt.isAvailable) sendBtn.textContent = "الدليفري غير متاح حالياً";
+        else sendBtn.textContent = "إرسال الطلب على واتساب";
+      }
+
       // Min order box
       const minBox = document.getElementById("minOrderBox");
       const minOrder = Number(SETTINGS.minOrder || 50);
@@ -1193,7 +1386,12 @@
       updateCartUI();
       document.getElementById("overlay").classList.add("open");
       document.getElementById("cartDrawer").classList.add("open");
-      loadCoupons().then(() => updateCartUI()).catch(() => {});
+      Promise.all([loadCoupons(), ONWAY_STORE.loadSettings()])
+        .then(([, liveS]) => {
+          if (liveS) { SETTINGS = liveS; applySettingsToUI(); }
+          updateCartUI();
+        })
+        .catch(() => {});
     }
 
     function closeAllOverlays() {
@@ -1227,8 +1425,17 @@
     }
 
     function validateOrderForm() {
-      if (SETTINGS.storeOpen === false) {
-        showToast(SETTINGS.closedMessage || "الكافيه مغلق حالياً");
+      const storeSt = getStoreLiveStatus();
+      if (!storeSt.isOpen) {
+        showToast(storeSt.closedReason);
+        return null;
+      }
+      const delSt = getDeliveryLiveStatus();
+      if (ORDER_MODE === "delivery" && !delSt.isAvailable) {
+        const msg = delSt.hasRange && delSt.mode === "auto"
+          ? `مواعيد الدليفري ${delSt.rangeText} — انتظر الميعاد أو اختر الاستلام من الفرع`
+          : delSt.closedMsg;
+        showToast(msg);
         return null;
       }
       if (!CART.length) {
@@ -1377,6 +1584,12 @@
         renderMenu();
         updateCartUI();
       } catch (_) {}
+
+      // Auto-update open/closed & delivery status every 30 seconds
+      setInterval(() => {
+        applySettingsToUI();
+        updateCartUI();
+      }, 30000);
     })();
   </script>
 
