@@ -374,6 +374,115 @@
       color: #c4833e;
       transform: scale(1.08);
     }
+    /* Drink Rating Out of 10 */
+    .drink-rating-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .drink-rating-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(196,131,62,0.12);
+      border: 1px solid rgba(196,131,62,0.32);
+      color: var(--brand-deep);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .drink-rating-pill:hover {
+      background: rgba(196,131,62,0.22);
+      border-color: var(--brand);
+    }
+    [data-theme="dark"] .drink-rating-pill {
+      background: rgba(227,183,134,0.14);
+      color: #f6efe8;
+    }
+    .drink-rating-star {
+      color: #c4833e;
+      display: inline-flex;
+      align-items: center;
+    }
+    .drink-rating-cnt {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .drink-rate-cta {
+      color: var(--brand);
+      font-weight: 900;
+      font-size: 11px;
+      margin-right: 3px;
+      padding-right: 5px;
+      border-right: 1px solid rgba(196,131,62,0.35);
+    }
+    [data-theme="dark"] .drink-rate-cta { color: #e3b786; }
+    .rate-score-hero {
+      text-align: center;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .rate-score-big {
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--brand-deep);
+      line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    [data-theme="dark"] .rate-score-big { color: #f6efe8; }
+    .rate-score-big small {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .rate-grid-10 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .rate-num-btn {
+      height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .rate-num-btn:hover {
+      border-color: var(--brand);
+    }
+    .rate-num-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(92,64,52,0.22);
+    }
+    .rate-label-hint {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--brand);
+      min-height: 22px;
+      margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
@@ -698,6 +807,28 @@
     </div>
   </div>
 
+  <!-- Drink Rating Modal (Out of 10) -->
+  <div id="rateDrinkModal" class="modal gpu" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div>
+        <h3 id="rdTitle" style="margin:0;font-size:18px;font-weight:900;">تقييم المشروب</h3>
+        <div id="rdSub" style="font-size:12px;color:var(--text-muted);font-weight:700;margin-top:2px;"></div>
+      </div>
+      <button class="close-x" onclick="closeAllOverlays()">✕</button>
+    </div>
+    <div style="margin-top:12px;">
+      <div class="rate-score-hero">
+        <div id="rdCurrentScore" class="rate-score-big">0 <small>/ 10</small></div>
+        <div id="rdCurrentCount" style="font-size:12px;color:var(--text-muted);font-weight:700;margin-top:4px;"></div>
+        <div id="rdMyBadge" style="display:none;font-size:12px;color:var(--success);font-weight:800;margin-top:4px;"></div>
+      </div>
+      <div class="opt-title" style="text-align:center;">اختر تقييمك من 1 إلى 10</div>
+      <div id="rdScoreGrid" class="rate-grid-10"></div>
+      <div id="rdScoreHint" class="rate-label-hint"></div>
+      <button id="rdSubmitBtn" type="button" class="btn-primary" style="width:100%;" onclick="submitDrinkRating()">تأكيد التقييم</button>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast"></div>
 
@@ -724,6 +855,244 @@
     let FB_TYPE = "rating";
     let FB_RATING = 5;
     let FB_LAST_SENT = 0;
+    let DRINK_RATINGS = {};
+    let MY_DRINK_RATINGS = {};
+    let RATE_MODAL_ITEM_ID = null;
+    let RATE_MODAL_SELECTED = 9;
+
+    // ---- DRINK RATINGS ENGINE (OUT OF 10, VARIED PRE-LAUNCH BASELINE + LIVE USER VOTES) ----
+    const STAR_ICON_SM = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+    const STAR_ICON_LG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+
+    function loadLocalDrinkRatings() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("onway_pro_drink_ratings_v1") || "{}");
+        DRINK_RATINGS = raw && typeof raw === "object" ? raw : {};
+      } catch (_) { DRINK_RATINGS = {}; }
+      try {
+        const mine = JSON.parse(localStorage.getItem("onway_my_drink_ratings_v1") || "{}");
+        MY_DRINK_RATINGS = mine && typeof mine === "object" ? mine : {};
+      } catch (_) { MY_DRINK_RATINGS = {}; }
+    }
+
+    async function loadDrinkRatingsCloud() {
+      loadLocalDrinkRatings();
+      const dbUrl = getFirebaseDbUrl();
+      if (!dbUrl) return DRINK_RATINGS;
+      try {
+        const res = await fetch(`${dbUrl}/drink_ratings.json`);
+        if (res.ok) {
+          const data = await res.json();
+          DRINK_RATINGS = data && typeof data === "object" ? data : {};
+          try { localStorage.setItem("onway_pro_drink_ratings_v1", JSON.stringify(DRINK_RATINGS)); } catch (_) {}
+        }
+      } catch (_) {}
+      return DRINK_RATINGS;
+    }
+
+    function getVoterKey() {
+      try {
+        let uid = localStorage.getItem("onway_voter_uid_v1");
+        if (!uid) {
+          uid = "u_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+          localStorage.setItem("onway_voter_uid_v1", uid);
+        }
+        return uid.replace(/[^a-zA-Z0-9_-]/g, "");
+      } catch (_) {
+        return "u_guest_" + Math.random().toString(36).slice(2, 8);
+      }
+    }
+
+    function getBaselineDrinkRating(item) {
+      // Allow manager override if explicitly set on the item
+      const customAvg = Number(item && item.baseRating);
+      const customCnt = Number(item && item.baseRatingCount);
+      if (customAvg >= 1 && customAvg <= 10 && customCnt >= 1) {
+        return { avg: Math.round(customAvg * 10) / 10, count: Math.round(customCnt) };
+      }
+
+      // Deterministic varied pre-launch seed per drink so every drink has a realistic unique rating
+      const seedStr = `ONWAY_RATE_V1_${item ? item.id : 0}_${item ? (item.nameEn || item.nameAr || "") : ""}`;
+      let h = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      const n1 = ((h >>> 0) % 1000) / 1000;
+      const n2 = (((h >>> 11) ^ (h >>> 3)) >>> 0) % 1000 / 1000;
+
+      let minScore = 8.2, maxScore = 9.4, minCnt = 7, maxCnt = 19;
+      if (item && item.popular) {
+        minScore = 9.1; maxScore = 9.8; minCnt = 15; maxCnt = 31;
+      } else if (item && item.cat === "offers") {
+        minScore = 9.0; maxScore = 9.7; minCnt = 11; maxCnt = 24;
+      } else if (item && item.cat === "soft") {
+        minScore = 8.4; maxScore = 9.3; minCnt = 6; maxCnt = 15;
+      }
+
+      const avg = Math.round((minScore + n1 * (maxScore - minScore)) * 10) / 10;
+      const count = Math.round(minCnt + n2 * (maxCnt - minCnt));
+      return { avg, count };
+    }
+
+    function getDrinkRatingStats(item) {
+      const base = getBaselineDrinkRating(item);
+      const idKey = String(item.id);
+      const votesObj = (DRINK_RATINGS && DRINK_RATINGS[idKey] && typeof DRINK_RATINGS[idKey] === "object")
+        ? DRINK_RATINGS[idKey] : {};
+
+      let liveSum = 0;
+      let liveCount = 0;
+      Object.values(votesObj).forEach((v) => {
+        const sc = typeof v === "number" ? v : Number(v && v.score);
+        if (sc >= 1 && sc <= 10) {
+          liveSum += sc;
+          liveCount += 1;
+        }
+      });
+
+      // If local user voted and cloud hasn't echoed back yet, merge seamlessly
+      const voterKey = getVoterKey();
+      const localMyScore = Number(MY_DRINK_RATINGS[idKey] || 0);
+      if (localMyScore >= 1 && localMyScore <= 10 && !(voterKey in votesObj)) {
+        liveSum += localMyScore;
+        liveCount += 1;
+      }
+
+      const totalCount = base.count + liveCount;
+      const totalSum = (base.avg * base.count) + liveSum;
+      const avg = totalCount > 0 ? Math.round((totalSum / totalCount) * 10) / 10 : base.avg;
+      const avgStr = avg.toFixed(1).replace(/\.0$/, "");
+      return {
+        avg,
+        avgStr,
+        totalCount,
+        liveCount,
+        baseAvg: base.avg,
+        baseCount: base.count,
+        myScore: localMyScore >= 1 && localMyScore <= 10 ? localMyScore : 0,
+      };
+    }
+
+    function renderDrinkRatingPillHTML(item) {
+      if (SETTINGS && SETTINGS.drinkRatingsEnabled === false) return "";
+      const st = getDrinkRatingStats(item);
+      return `
+        <div class="drink-rating-row">
+          <button type="button" class="drink-rating-pill" onclick="event.stopPropagation();openRateDrinkModal(${item.id})" title="اضغط لتقييم المشروب من 10">
+            <span class="drink-rating-star">${STAR_ICON_SM}</span>
+            <span>${st.avgStr} / 10</span>
+            <span class="drink-rating-cnt">(${st.totalCount})</span>
+            <span class="drink-rate-cta">${st.myScore ? `تقييمك ${st.myScore}` : "قيّم"}</span>
+          </button>
+        </div>`;
+    }
+
+    function getScoreHintArabic(n) {
+      if (n >= 10) return "10 / 10 — ممتاز فوق الوصف";
+      if (n === 9) return "9 / 10 — رائع جداً";
+      if (n === 8) return "8 / 10 — جيد جداً";
+      if (n === 7) return "7 / 10 — جيد";
+      if (n >= 5) return `${n} / 10 — مقبول`;
+      return `${n} / 10 — يحتاج تحسين`;
+    }
+
+    function openRateDrinkModal(itemId) {
+      if (SETTINGS && SETTINGS.drinkRatingsEnabled === false) return;
+      const item = (MENU_DATA.items || []).find((i) => i.id == itemId);
+      if (!item) return;
+      closeAllOverlays();
+      RATE_MODAL_ITEM_ID = item.id;
+      const st = getDrinkRatingStats(item);
+      RATE_MODAL_SELECTED = st.myScore || 9;
+
+      document.getElementById("rdTitle").textContent = `تقييم: ${item.nameAr}`;
+      document.getElementById("rdSub").textContent = item.nameEn || "";
+      document.getElementById("rdCurrentScore").innerHTML = `<span class="drink-rating-star">${STAR_ICON_LG}</span> ${st.avgStr} <small>/ 10</small>`;
+      document.getElementById("rdCurrentCount").textContent = `متوسط التقييم بناءً على ${st.totalCount} تقييم`;
+
+      const myBadge = document.getElementById("rdMyBadge");
+      if (st.myScore) {
+        myBadge.style.display = "block";
+        myBadge.textContent = `تقييمك السابق لهذا المشروب: ${st.myScore} / 10 (يمكنك تعديله بالأسفل)`;
+      } else {
+        myBadge.style.display = "none";
+      }
+
+      renderRateScoreGrid();
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("rateDrinkModal").classList.add("open");
+    }
+
+    function pickDrinkRatingScore(n) {
+      RATE_MODAL_SELECTED = n;
+      renderRateScoreGrid();
+    }
+
+    function renderRateScoreGrid() {
+      const grid = document.getElementById("rdScoreGrid");
+      if (!grid) return;
+      let html = "";
+      for (let i = 1; i <= 10; i++) {
+        html += `<button type="button" class="rate-num-btn ${RATE_MODAL_SELECTED === i ? "active" : ""}" onclick="pickDrinkRatingScore(${i})">${i}</button>`;
+      }
+      grid.innerHTML = html;
+      const hint = document.getElementById("rdScoreHint");
+      if (hint) hint.textContent = getScoreHintArabic(RATE_MODAL_SELECTED);
+      const btn = document.getElementById("rdSubmitBtn");
+      if (btn) {
+        const hadPrev = Number(MY_DRINK_RATINGS[String(RATE_MODAL_ITEM_ID)] || 0) > 0;
+        btn.textContent = hadPrev
+          ? `تحديث تقييمك (${RATE_MODAL_SELECTED} / 10)`
+          : `إضافة تقييمك (${RATE_MODAL_SELECTED} / 10)`;
+      }
+    }
+
+    async function submitDrinkRating() {
+      if (SETTINGS && SETTINGS.drinkRatingsEnabled === false) {
+        closeAllOverlays();
+        return;
+      }
+      const item = (MENU_DATA.items || []).find((i) => i.id == RATE_MODAL_ITEM_ID);
+      if (!item) return;
+      const score = Math.max(1, Math.min(10, Number(RATE_MODAL_SELECTED || 9)));
+      const idKey = String(item.id);
+      const voterKey = getVoterKey();
+
+      const btn = document.getElementById("rdSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري حفظ التقييم...";
+
+      // Optimistic local save so UI updates immediately
+      if (!DRINK_RATINGS[idKey] || typeof DRINK_RATINGS[idKey] !== "object") {
+        DRINK_RATINGS[idKey] = {};
+      }
+      const entry = { score, at: Date.now() };
+      DRINK_RATINGS[idKey][voterKey] = entry;
+      MY_DRINK_RATINGS[idKey] = score;
+      try {
+        localStorage.setItem("onway_pro_drink_ratings_v1", JSON.stringify(DRINK_RATINGS));
+        localStorage.setItem("onway_my_drink_ratings_v1", JSON.stringify(MY_DRINK_RATINGS));
+      } catch (_) {}
+
+      // Sync to Firebase Cloud DB
+      const dbUrl = getFirebaseDbUrl();
+      if (dbUrl) {
+        try {
+          await fetch(`${dbUrl}/drink_ratings/${encodeURIComponent(idKey)}/${encodeURIComponent(voterKey)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(entry),
+          });
+        } catch (_) {}
+      }
+
+      btn.disabled = false;
+      closeAllOverlays();
+      renderMenu();
+      const updated = getDrinkRatingStats(item);
+      showToast(`تم تسجيل تقييمك (${score}/10) — التقييم الآن ${updated.avgStr}/10`);
+    }
 
     function getFirebaseDbUrl() {
       const cloudUrl = (typeof ONWAY_STORE !== "undefined" && ONWAY_STORE.getCloudConfig)
@@ -1195,6 +1564,10 @@
       if (fbSec) {
         fbSec.style.display = s.feedbackEnabled === false ? "none" : "block";
       }
+      if (s.drinkRatingsEnabled === false) {
+        const rdm = document.getElementById("rateDrinkModal");
+        if (rdm && rdm.classList.contains("open")) closeAllOverlays();
+      }
     }
 
     function renderCategoryStrip() {
@@ -1278,6 +1651,7 @@
                   <div class="drink-info">
                     <h3 class="drink-name-ar">${item.nameAr}</h3>
                     <div class="drink-name-en">${item.nameEn || ""}</div>
+                    ${renderDrinkRatingPillHTML(item)}
                     ${disc.hasDiscount ? `<div class="drink-tags"><span class="mini-tag offer-mini-tag">وفّر ${disc.save} ج.م</span></div>` : ""}
                   </div>
                   <div class="drink-footer">
@@ -1347,6 +1721,7 @@
                     <div class="drink-info">
                       <h3 class="drink-name-ar">${item.nameAr}</h3>
                       <div class="drink-name-en">${item.nameEn || ""}</div>
+                      ${renderDrinkRatingPillHTML(item)}
                       ${(tags.length || offerTagHtml) ? `<div class="drink-tags">${offerTagHtml}${tags.map((t) => `<span class="mini-tag">${t}</span>`).join("")}</div>` : ""}
                     </div>
                     <div class="drink-footer">
@@ -1468,6 +1843,18 @@
       const item = s.item;
       const isSoft = item.cat === "soft";
       let html = "";
+      if (!SETTINGS || SETTINGS.drinkRatingsEnabled !== false) {
+        const rst = getDrinkRatingStats(item);
+        html += `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;margin-bottom:12px;border-radius:12px;background:var(--bg);border:1px solid var(--border);font-size:12.5px;">
+            <span style="display:inline-flex;align-items:center;gap:5px;font-weight:800;">
+              <span class="drink-rating-star">${STAR_ICON_SM}</span>
+              تقييم المشروب: <strong>${rst.avgStr} / 10</strong>
+              <span style="color:var(--text-muted);font-weight:700;">(${rst.totalCount} تقييم)</span>
+            </span>
+            <button type="button" class="btn-secondary" style="padding:4px 10px;font-size:11.5px;" onclick="openRateDrinkModal(${item.id})">${rst.myScore ? `عدّل تقييمك (${rst.myScore}/10)` : "قيّم الآن"}</button>
+          </div>`;
+      }
 
       if (Array.isArray(item.sizes) && item.sizes.length) {
         html += `
@@ -1943,6 +2330,8 @@
       if (ocm) ocm.classList.remove("open");
       const fbm = document.getElementById("feedbackModal");
       if (fbm) fbm.classList.remove("open");
+      const rdm = document.getElementById("rateDrinkModal");
+      if (rdm) rdm.classList.remove("open");
     }
 
     // ---- PRIVATE SUGGESTIONS & RATING BOX ----
@@ -2294,6 +2683,7 @@
 
       // Render immediately from cache/defaults for instant 120fps first paint
       COUPONS = loadLocalCoupons();
+      loadLocalDrinkRatings();
       applySettingsToUI();
       renderCategoryStrip();
       renderMenu();
@@ -2305,6 +2695,7 @@
           ONWAY_STORE.loadSettings(),
           ONWAY_STORE.loadMenu(),
           loadCoupons(),
+          loadDrinkRatingsCloud(),
         ]);
         SETTINGS = liveSettings;
         MENU_DATA = liveMenu;

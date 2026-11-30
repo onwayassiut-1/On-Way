@@ -363,6 +363,16 @@
 
       <!-- ==================== TAB 3: MENU EDITOR ==================== -->
       <section id="tab_menu" class="mgr-section" style="display:none;">
+        <div class="panel-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+          <div>
+            <div style="font-weight:900;font-size:15px;color:var(--brand-deep);">إظهار تقييم المشروبات (من 10) للعملاء في الموقع</div>
+            <div id="menuRatingToggleSub" style="font-size:12px;color:var(--text-muted);font-weight:700;margin-top:2px;">التقييم ظاهر حالياً لجميع زوار الموقع على كروت المشروبات</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span id="menuRatingStatusBadge" class="live-pill live-pill-open">ظاهر للكل</span>
+            <button id="menuRatingToggleBtn" type="button" class="btn-secondary" style="padding:7px 14px;font-size:12.5px;font-weight:800;" onclick="toggleDrinkRatingsQuickBtn()">إخفاء التقييم عن الكل</button>
+          </div>
+        </div>
         <div class="panel-card">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
             <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;">
@@ -383,6 +393,7 @@
                   <th>المشروب</th>
                   <th>القسم</th>
                   <th>السعر (ج.م)</th>
+                  <th>التقييم (من 10)</th>
                   <th>الحالة</th>
                   <th>إجراءات</th>
                 </tr>
@@ -813,6 +824,25 @@
           </div>
           <div id="feedbackListContainer"></div>
         </div>
+
+        <!-- Drink Ratings (Out of 10) Overview & Control -->
+        <div class="panel-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0 0 3px;font-size:17px;font-weight:900;">تقييمات المشروبات (من 10)</h3>
+              <div id="mgrDrinkRatingsSummary" style="font-size:12px;color:var(--text-muted);font-weight:700;">ملخص التقييمات المبدئية + تقييمات العملاء الفعلية</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="fbRatingStatusBadge" class="live-pill live-pill-open">ظاهر للكل</span>
+              <label style="font-size:12.5px;font-weight:800;color:var(--text-muted);">إظهار التقييم للكل:</label>
+              <select id="setDrinkRatingsEnabled" class="input" style="width:auto;padding:6px 10px;font-size:12.5px;" onchange="toggleDrinkRatingsVisibility()">
+                <option value="true">ظاهر للكل</option>
+                <option value="false">مخفي عن الكل</option>
+              </select>
+            </div>
+          </div>
+          <div id="mgrDrinkRatingsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;"></div>
+        </div>
       </section>
 
       <!-- ==================== TAB 3.85: PAYMENT METHODS (PASSWORD PROTECTED) ==================== -->
@@ -1116,6 +1146,16 @@
           <input id="editSizes" class="input" placeholder="اتركه فارغاً لو سعر واحد">
         </div>
       </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field-group">
+          <label>التقييم المبدئي قبل الطرح (من 1 إلى 10 — اختياري)</label>
+          <input id="editBaseRating" class="input" type="number" step="0.1" min="1" max="10" placeholder="تلقائي متنوع لكل مشروب">
+        </div>
+        <div class="field-group">
+          <label>عدد التقييمات المبدئية (اختياري)</label>
+          <input id="editBaseRatingCount" class="input" type="number" min="1" max="500" placeholder="تلقائي متنوع">
+        </div>
+      </div>
       <div style="display:flex;gap:16px;margin:10px 0 14px;flex-wrap:wrap;font-size:13.5px;font-weight:700;">
         <label><input type="checkbox" id="editAvailable" checked> متاح للطلب</label>
         <label><input type="checkbox" id="editPopular"> الأكثر طلباً</label>
@@ -1204,6 +1244,146 @@
     let PROFITS_UNLOCKED = false;
     let PROFIT_PIN_FAILS = 0;
     let FEEDBACK_FILTER = "all";
+    let DRINK_RATINGS = {};
+
+    async function loadDrinkRatingsMgr() {
+      try {
+        const loc = JSON.parse(localStorage.getItem("onway_pro_drink_ratings_v1") || "{}");
+        if (loc && typeof loc === "object") DRINK_RATINGS = loc;
+      } catch (_) { DRINK_RATINGS = {}; }
+      const dbUrl = getMgrDbUrl();
+      if (!dbUrl) return DRINK_RATINGS;
+      try {
+        const res = await fetch(`${dbUrl}/drink_ratings.json`);
+        if (res.ok) {
+          const data = await res.json();
+          DRINK_RATINGS = data && typeof data === "object" ? data : {};
+          try { localStorage.setItem("onway_pro_drink_ratings_v1", JSON.stringify(DRINK_RATINGS)); } catch (_) {}
+        }
+      } catch (_) {}
+      return DRINK_RATINGS;
+    }
+
+    function getMgrBaselineDrinkRating(item) {
+      const customAvg = Number(item && item.baseRating);
+      const customCnt = Number(item && item.baseRatingCount);
+      if (customAvg >= 1 && customAvg <= 10 && customCnt >= 1) {
+        return { avg: Math.round(customAvg * 10) / 10, count: Math.round(customCnt) };
+      }
+      const seedStr = `ONWAY_RATE_V1_${item ? item.id : 0}_${item ? (item.nameEn || item.nameAr || "") : ""}`;
+      let h = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      const n1 = ((h >>> 0) % 1000) / 1000;
+      const n2 = (((h >>> 11) ^ (h >>> 3)) >>> 0) % 1000 / 1000;
+
+      let minScore = 8.2, maxScore = 9.4, minCnt = 7, maxCnt = 19;
+      if (item && item.popular) {
+        minScore = 9.1; maxScore = 9.8; minCnt = 15; maxCnt = 31;
+      } else if (item && item.cat === "offers") {
+        minScore = 9.0; maxScore = 9.7; minCnt = 11; maxCnt = 24;
+      } else if (item && item.cat === "soft") {
+        minScore = 8.4; maxScore = 9.3; minCnt = 6; maxCnt = 15;
+      }
+      return {
+        avg: Math.round((minScore + n1 * (maxScore - minScore)) * 10) / 10,
+        count: Math.round(minCnt + n2 * (maxCnt - minCnt)),
+      };
+    }
+
+    function getMgrDrinkRatingStats(item) {
+      const base = getMgrBaselineDrinkRating(item);
+      const idKey = String(item.id);
+      const votesObj = (DRINK_RATINGS && DRINK_RATINGS[idKey] && typeof DRINK_RATINGS[idKey] === "object")
+        ? DRINK_RATINGS[idKey] : {};
+      let liveSum = 0, liveCount = 0;
+      Object.values(votesObj).forEach((v) => {
+        const sc = typeof v === "number" ? v : Number(v && v.score);
+        if (sc >= 1 && sc <= 10) { liveSum += sc; liveCount += 1; }
+      });
+      const totalCount = base.count + liveCount;
+      const avg = totalCount > 0 ? Math.round((((base.avg * base.count) + liveSum) / totalCount) * 10) / 10 : base.avg;
+      const avgStr = avg.toFixed(1).replace(/\.0$/, "");
+      return { avg, avgStr, totalCount, liveCount, baseAvg: base.avg, baseCount: base.count };
+    }
+
+    function syncDrinkRatingsToggleUI() {
+      const enabled = !SETTINGS || SETTINGS.drinkRatingsEnabled !== false;
+      const sel = document.getElementById("setDrinkRatingsEnabled");
+      if (sel) sel.value = enabled ? "true" : "false";
+
+      const mBadge = document.getElementById("menuRatingStatusBadge");
+      const mBtn = document.getElementById("menuRatingToggleBtn");
+      const mSub = document.getElementById("menuRatingToggleSub");
+      const fBadge = document.getElementById("fbRatingStatusBadge");
+
+      if (mBadge) {
+        mBadge.textContent = enabled ? "ظاهر للكل" : "مخفي عن الكل";
+        mBadge.className = "live-pill " + (enabled ? "live-pill-open" : "live-pill-closed");
+      }
+      if (fBadge) {
+        fBadge.textContent = enabled ? "ظاهر للكل" : "مخفي عن الكل";
+        fBadge.className = "live-pill " + (enabled ? "live-pill-open" : "live-pill-closed");
+      }
+      if (mBtn) {
+        mBtn.textContent = enabled ? "إخفاء التقييم عن الكل" : "إظهار التقييم للكل";
+      }
+      if (mSub) {
+        mSub.textContent = enabled
+          ? "التقييم ظاهر حالياً لجميع زوار الموقع على كروت المشروبات ونافذة الطلب"
+          : "التقييم مخفي تماماً عن جميع الزوار ولن يظهر في أي مكان بالموقع";
+      }
+    }
+
+    async function setDrinkRatingsGlobalState(enabled) {
+      SETTINGS = await ONWAY_STORE.saveSettings(Object.assign({}, SETTINGS, { drinkRatingsEnabled: Boolean(enabled) }));
+      syncDrinkRatingsToggleUI();
+      showToast(enabled ? "تم إظهار تقييم المشروبات لجميع العملاء" : "تم إخفاء تقييم المشروبات عن الجميع");
+    }
+
+    async function toggleDrinkRatingsVisibility() {
+      const enabled = document.getElementById("setDrinkRatingsEnabled").value === "true";
+      await setDrinkRatingsGlobalState(enabled);
+    }
+
+    async function toggleDrinkRatingsQuickBtn() {
+      const currentlyEnabled = !SETTINGS || SETTINGS.drinkRatingsEnabled !== false;
+      await setDrinkRatingsGlobalState(!currentlyEnabled);
+    }
+
+    function renderMgrDrinkRatingsOverview() {
+      const grid = document.getElementById("mgrDrinkRatingsGrid");
+      const sumEl = document.getElementById("mgrDrinkRatingsSummary");
+      if (!grid) return;
+
+      const items = (MENU_DATA.items || []).map((i) => ({ item: i, st: getMgrDrinkRatingStats(i) }));
+      const totalLiveVotes = items.reduce((a, x) => a + x.st.liveCount, 0);
+      const overallAvg = items.length
+        ? (items.reduce((a, x) => a + x.st.avg, 0) / items.length).toFixed(1)
+        : "0";
+
+      if (sumEl) {
+        sumEl.textContent = `متوسط المنيو: ${overallAvg} / 10 · إجمالي تقييمات العملاء الجديدة المضافة: ${totalLiveVotes} تقييم`;
+      }
+
+      // Show drinks that received real customer votes first, then highest rated
+      const sorted = items.slice().sort((a, b) => (b.st.liveCount - a.st.liveCount) || (b.st.avg - a.st.avg)).slice(0, 12);
+      grid.innerHTML = sorted.map(({ item, st }) => `
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:11px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <div style="font-weight:800;font-size:13.5px;">${escapeHtml(item.nameAr)}</div>
+            <div style="font-size:11.5px;color:var(--text-muted);font-weight:700;margin-top:2px;">
+              الإجمالي: ${st.totalCount} تقييم ${st.liveCount > 0 ? `<span style="color:var(--success);">(+${st.liveCount} عملاء)</span>` : "(مبدئي فقط)"}
+            </div>
+          </div>
+          <div style="text-align:left;white-space:nowrap;">
+            <div style="font-size:15px;font-weight:900;color:var(--brand);">${st.avgStr} / 10</div>
+            <button type="button" class="btn-secondary" style="padding:2px 7px;font-size:11px;margin-top:3px;" onclick="openItemEditor(${item.id})">تعديل</button>
+          </div>
+        </div>`).join("");
+    }
 
     function escapeHtml(str) {
       return String(str || "")
@@ -1566,7 +1746,7 @@
       window.__pollT = setInterval(async () => {
         if (ONWAY_STORE.getCloudConfig().firebaseDbUrl && ONWAY_STORE.isManagerAuthenticated()) {
           ORDERS = await ONWAY_STORE.loadOrders();
-          await Promise.all([loadVisitsData(), loadCouponsData(), loadFeedbackData()]);
+          await Promise.all([loadVisitsData(), loadCouponsData(), loadFeedbackData(), loadDrinkRatingsMgr()]);
           updateNewOrdersBadge();
           updateNewFeedbackBadge();
           renderAnalytics();
@@ -1593,6 +1773,7 @@
         loadCouponsData(),
         loadCostsData(),
         loadFeedbackData(),
+        loadDrinkRatingsMgr(),
       ]);
       SETTINGS = s;
       MENU_DATA = m;
@@ -2019,6 +2200,13 @@
               ${i.sizes && i.sizes.length ? `<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">متعدد الأحجام</div>` : ""}
             </td>
             <td>
+              ${(() => {
+                const rst = getMgrDrinkRatingStats(i);
+                return `<div style="font-weight:900;color:var(--brand);font-size:13.5px;">${rst.avgStr} / 10</div>
+                        <div style="font-size:11px;color:var(--text-muted);font-weight:700;">${rst.totalCount} تقييم${rst.liveCount > 0 ? ` (+${rst.liveCount} جديد)` : ""}</div>`;
+              })()}
+            </td>
+            <td>
               <button class="chip ${avail ? "selected" : ""}" style="padding:5px 10px;" onclick="toggleItemAvail(${i.id})">
                 ${avail ? "متاح" : "نفد"}
               </button>
@@ -2060,6 +2248,8 @@
       document.getElementById("editPrice").value = item ? item.price : 60;
       document.getElementById("editOldPrice").value = (item && item.oldPrice) ? item.oldPrice : "";
       document.getElementById("editSizes").value = (item && item.sizes) ? item.sizes.map((s) => `${s.label}:${s.price}`).join(", ") : "";
+      document.getElementById("editBaseRating").value = (item && item.baseRating) ? item.baseRating : "";
+      document.getElementById("editBaseRatingCount").value = (item && item.baseRatingCount) ? item.baseRatingCount : "";
       document.getElementById("editAvailable").checked = item ? item.available !== false : true;
       document.getElementById("editPopular").checked = Boolean(item && item.popular);
       document.getElementById("editIsOffer").checked = Boolean(item && (item.isOffer || item.cat === "offers" || Number(item.oldPrice || 0) > Number(item.price || 0)));
@@ -2148,8 +2338,15 @@
         needsFruits: document.getElementById("editNeedsFruits").checked,
         image: TEMP_ITEM_PHOTO || "",
       };
+      const baseRatingRaw = Number(document.getElementById("editBaseRating").value || 0);
+      const baseRatingCountRaw = Number(document.getElementById("editBaseRatingCount").value || 0);
+      const hasCustomRating = baseRatingRaw >= 1 && baseRatingRaw <= 10 && baseRatingCountRaw >= 1;
       if (oldPrice > 0) payload.oldPrice = oldPrice;
       if (sizes) payload.sizes = sizes;
+      if (hasCustomRating) {
+        payload.baseRating = Math.round(baseRatingRaw * 10) / 10;
+        payload.baseRatingCount = Math.round(baseRatingCountRaw);
+      }
 
       if (idVal) {
         const idx = MENU_DATA.items.findIndex((i) => i.id == idVal);
@@ -2157,6 +2354,10 @@
           MENU_DATA.items[idx] = Object.assign(MENU_DATA.items[idx], payload);
           if (!sizes) delete MENU_DATA.items[idx].sizes;
           if (!oldPrice) delete MENU_DATA.items[idx].oldPrice;
+          if (!hasCustomRating) {
+            delete MENU_DATA.items[idx].baseRating;
+            delete MENU_DATA.items[idx].baseRatingCount;
+          }
         }
       } else {
         const maxId = MENU_DATA.items.reduce((m, i) => Math.max(m, Number(i.id || 0)), 0);
@@ -2171,6 +2372,7 @@
       populateMenuCatFilter();
       renderMenuManager();
       renderPromosTab();
+      renderMgrDrinkRatingsOverview();
       showToast("تم حفظ التعديل وتحديث المنيو");
     }
 
@@ -3161,6 +3363,7 @@
     }
 
     function renderFeedbackTab() {
+      renderMgrDrinkRatingsOverview();
       const box = document.getElementById("feedbackListContainer");
       if (!box) return;
 
@@ -3499,6 +3702,7 @@
       document.getElementById("setAddress").value = s.address || "";
       const fbVisEl = document.getElementById("setFeedbackEnabled");
       if (fbVisEl) fbVisEl.value = s.feedbackEnabled === false ? "false" : "true";
+      syncDrinkRatingsToggleUI();
       document.getElementById("setFbUrl").value = ONWAY_STORE.getCloudConfig().firebaseDbUrl || "";
       if (window.location.protocol.startsWith("http")) {
         document.getElementById("qrUrlInput").value = window.location.origin + window.location.pathname.replace("manager.html", "");
