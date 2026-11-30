@@ -119,6 +119,78 @@
       color: var(--brand-deep);
     }
     [data-theme="dark"] .order-pay-box { color: #f6efe8; }
+    .crm-tier-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      margin-right: 5px;
+    }
+    .tier-vip {
+      background: rgba(196,131,62,0.18);
+      color: #a6621c;
+      border: 1px solid rgba(196,131,62,0.45);
+    }
+    [data-theme="dark"] .tier-vip { color: #f1c28a; }
+    .tier-regular {
+      background: rgba(25,135,84,0.13);
+      color: var(--success);
+      border: 1px solid rgba(25,135,84,0.3);
+    }
+    .tier-new {
+      background: var(--bg-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .tier-inactive {
+      background: rgba(217,56,30,0.12);
+      color: var(--danger);
+      border: 1px solid rgba(217,56,30,0.3);
+    }
+    .peak-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--brand-deep);
+    }
+    [data-theme="dark"] .peak-meta-pill { color: #f6efe8; }
+    .profit-warn-box {
+      margin-bottom: 14px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: rgba(196,131,62,0.12);
+      border: 1px solid rgba(196,131,62,0.38);
+      color: var(--brand-deep);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    [data-theme="dark"] .profit-warn-box { color: #f6efe8; }
+    .fb-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+    }
+    .fb-card.is-new {
+      border-color: rgba(196,131,62,0.55);
+      box-shadow: 0 4px 14px rgba(196,131,62,0.08);
+    }
+    .fb-stars-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      color: #c4833e;
+      vertical-align: middle;
+    }
   </style>
 </head>
 <body>
@@ -178,6 +250,9 @@
         <button class="mgr-tab" data-tab="menu" onclick="switchTab('menu')">تعديل المنيو والأسعار</button>
         <button class="mgr-tab" data-tab="promos" onclick="switchTab('promos')">العروض والكوبونات</button>
         <button class="mgr-tab" data-tab="hours" onclick="switchTab('hours')">مواعيد التشغيل والدليفري</button>
+        <button class="mgr-tab" data-tab="crm" onclick="switchTab('crm')">العملاء والـ VIP</button>
+        <button class="mgr-tab" data-tab="profits" onclick="switchTab('profits')">الأرباح السرية</button>
+        <button class="mgr-tab" data-tab="feedback" onclick="switchTab('feedback')">الاقتراحات والتقييمات <span id="newFeedbackBadge" class="status-badge st-new" style="display:none;">0</span></button>
         <button class="mgr-tab" data-tab="payments" onclick="switchTab('payments')">طرق الدفع</button>
         <button class="mgr-tab" data-tab="settings" onclick="switchTab('settings')">الإعدادات والربط والأمان</button>
       </div>
@@ -243,6 +318,25 @@
         <div class="panel-card">
           <h3 style="margin:0 0 12px;font-size:17px;font-weight:900;">توزيع المبيعات حسب الأقسام</h3>
           <div id="catSalesBreakdown"></div>
+        </div>
+        <div class="panel-grid-2">
+          <div class="panel-card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <h3 style="margin:0;font-size:17px;font-weight:900;">تحليل ساعات الذروة (Peak Hours)</h3>
+              <span id="peakHourSummary" class="peak-meta-pill">أعلى ساعة: —</span>
+            </div>
+            <div id="peakShiftSummary" style="font-size:12px;color:var(--text-muted);font-weight:700;margin-bottom:10px;">توزيع الطلبات على مدار اليوم بتوقيت مصر (أسيوط)</div>
+            <canvas id="peakHoursChart" style="width:100%;height:230px;display:block;"></canvas>
+          </div>
+
+          <div class="panel-card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <h3 style="margin:0;font-size:17px;font-weight:900;">تحليل أيام الذروة (Peak Days)</h3>
+              <span id="peakDaySummary" class="peak-meta-pill">أكثر يوم: —</span>
+            </div>
+            <div id="peakQuietDaySummary" style="font-size:12px;color:var(--text-muted);font-weight:700;margin-bottom:10px;">أكثر وأهدأ أيام الأسبوع لتحديد شيفتات العمل والعروض</div>
+            <canvas id="peakDaysChart" style="width:100%;height:230px;display:block;"></canvas>
+          </div>
         </div>
       </section>
 
@@ -456,6 +550,268 @@
             توقيت الحساب التلقائي مضبوط على توقيت مصر (أسيوط) · آخر فحص: <span id="liveEgyptClock">--:--</span>
           </div>
           <button class="btn-primary" style="min-width:240px;" onclick="saveScheduleSettings()">حفظ مواعيد التشغيل والدليفري</button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3.80: CRM & VIP CUSTOMERS ==================== -->
+      <section id="tab_crm" class="mgr-section" style="display:none;">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">إجمالي العملاء المسجلين</div>
+            <div id="crmKpiTotal" class="kpi-val">0</div>
+            <div id="crmKpiRepeat" class="kpi-sub">0 عميل كرر الطلب أكثر من مرة</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">عملاء الـ VIP</div>
+            <div id="crmKpiVip" class="kpi-val">0</div>
+            <div class="kpi-sub">3 طلبات فأكثر أو 500+ ج.م</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">عملاء خاملين (للمتابعة)</div>
+            <div id="crmKpiInactive" class="kpi-val">0</div>
+            <div class="kpi-sub">لم يطلبوا منذ 14 يوم أو أكثر</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">متوسط إنفاق العميل</div>
+            <div id="crmKpiAvgSpend" class="kpi-val">0 ج.م</div>
+            <div id="crmKpiTopBuyer" class="kpi-sub">أكبر عميل: —</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+            <div class="chips-wrap" id="crmTierFilters">
+              <button class="chip selected" onclick="setCrmFilter('all', this)">الكل</button>
+              <button class="chip" onclick="setCrmFilter('vip', this)">عملاء VIP</button>
+              <button class="chip" onclick="setCrmFilter('inactive', this)">خاملين (+14 يوم)</button>
+              <button class="chip" onclick="setCrmFilter('regular', this)">منتظمين</button>
+              <button class="chip" onclick="setCrmFilter('new', this)">جدد</button>
+            </div>
+            <button class="btn-primary" onclick="exportCrmCSV()">تصدير دليل العملاء (CSV)</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px;">
+            <input id="crmSearch" class="input" placeholder="ابحث بالاسم أو الموبايل أو المشروب..." oninput="renderCrmTab()">
+            <select id="crmSort" class="input" onchange="renderCrmTab()">
+              <option value="spend">الترتيب: الأكثر إنفاقاً</option>
+              <option value="orders">الترتيب: الأكثر طلباً</option>
+              <option value="recent">الترتيب: الأحدث طلباً</option>
+              <option value="oldest">الترتيب: الأقدم طلباً (للمتابعة)</option>
+            </select>
+            <select id="crmCouponPicker" class="input" onchange="renderCrmTab()">
+              <option value="">رسالة متابعة بدون كود خصم</option>
+            </select>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>العميل والتصنيف</th>
+                  <th>الموبايل</th>
+                  <th>عدد الطلبات</th>
+                  <th>إجمالي الإنفاق</th>
+                  <th>المشروب المفضل</th>
+                  <th>آخر طلب</th>
+                  <th>تواصل مباشر</th>
+                </tr>
+              </thead>
+              <tbody id="crmTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3.82: SECRET COST & REAL NET PROFIT ==================== -->
+      <section id="tab_profits" class="mgr-section" style="display:none;">
+        <!-- Lock Gate -->
+        <div id="profitsLockView" class="pay-lock-shell">
+          <div class="pay-lock-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div id="profitPinSetupBox" style="display:none;">
+            <h3 style="margin:0 0 6px;font-size:18px;font-weight:900;color:var(--brand-deep);">تعيين كلمة سر لقسم الأرباح والتكاليف السرية</h3>
+            <p style="margin:0 0 16px;font-size:12.5px;color:var(--text-muted);font-weight:600;">
+              احمِ تكلفة تحضير المشروبات وصافي أرباحك بكلمة سر خاصة بك فقط.
+            </p>
+            <form onsubmit="handleSetupProfitPin(event)" style="text-align:right;">
+              <div class="field-group">
+                <label>كلمة السر السرية (4 أحرف أو أرقام على الأقل)</label>
+                <input id="setupProfitPin1" class="input" type="password" placeholder="اختر كلمة سر خاصة بك" required>
+              </div>
+              <div class="field-group">
+                <label>تأكيد كلمة السر</label>
+                <input id="setupProfitPin2" class="input" type="password" placeholder="أعد كتابة كلمة السر" required>
+              </div>
+              <div id="profitSetupErr" style="color:var(--danger);font-size:12.5px;font-weight:700;min-height:18px;margin-bottom:8px;"></div>
+              <button type="submit" class="btn-primary" style="width:100%;">حفظ كلمة السر وفتح القسم</button>
+            </form>
+          </div>
+
+          <div id="profitPinUnlockBox" style="display:none;">
+            <h3 style="margin:0 0 6px;font-size:18px;font-weight:900;color:var(--brand-deep);">قسم التكاليف وصافي الربح السري</h3>
+            <p id="profitUnlockHint" style="margin:0 0 16px;font-size:12.5px;color:var(--text-muted);font-weight:600;">
+              أدخل كلمة السر السرية الخاصة بك لعرض وتعديل تكاليف التحضير وصافي الأرباح الحقيقية.
+            </p>
+            <form onsubmit="handleUnlockProfitsTab(event)" style="text-align:right;">
+              <div class="field-group">
+                <label>كلمة السر السرية</label>
+                <input id="unlockProfitPinInput" class="input" type="password" placeholder="أدخل كلمة السر السرية..." required>
+              </div>
+              <div id="profitUnlockErr" style="color:var(--danger);font-size:12.5px;font-weight:700;min-height:18px;margin-bottom:8px;"></div>
+              <button type="submit" class="btn-primary" style="width:100%;">فتح قسم الأرباح السرية</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Unlocked Profits Content -->
+        <div id="profitsContentView" style="display:none;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+            <div class="chips-wrap" id="profitRangeFilters">
+              <button class="chip selected" onclick="setProfitRange('today', this)">اليوم</button>
+              <button class="chip" onclick="setProfitRange('7d', this)">آخر 7 أيام</button>
+              <button class="chip" onclick="setProfitRange('month', this)">هذا الشهر</button>
+              <button class="chip" onclick="setProfitRange('30d', this)">آخر 30 يوم</button>
+              <button class="chip" onclick="setProfitRange('all', this)">كل الأوقات</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-secondary" onclick="lockProfitsTabNow()">قفل القسم الآن</button>
+              <button type="button" class="btn-primary" onclick="exportProfitsCSV()">تصدير تقرير الأرباح (CSV)</button>
+            </div>
+          </div>
+
+          <div id="profitMissingCostWarn" class="profit-warn-box" style="display:none;"></div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">صافي الربح الحقيقي (الفترة المحددة)</div>
+              <div id="profKpiNet" class="kpi-val" style="color:var(--success);">0 ج.م</div>
+              <div id="profKpiMargin" class="kpi-sub">هامش الربح: 0%</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">مبيعات الأصناف الصافية (بدون التوصيل)</div>
+              <div id="profKpiSales" class="kpi-val">0 ج.م</div>
+              <div id="profKpiCost" class="kpi-sub">تكلفة التحضير: 0 ج.م</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">صافي ربح اليوم</div>
+              <div id="profKpiTodayNet" class="kpi-val">0 ج.م</div>
+              <div id="profKpiTodaySub" class="kpi-sub">مبيعات: 0 · تكلفة: 0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">صافي ربح هذا الشهر</div>
+              <div id="profKpiMonthNet" class="kpi-val">0 ج.م</div>
+              <div id="profKpiMonthSub" class="kpi-sub">مبيعات: 0 · تكلفة: 0</div>
+            </div>
+          </div>
+
+          <!-- Top Profitable Drinks -->
+          <div class="panel-card">
+            <h3 style="margin:0 0 12px;font-size:17px;font-weight:900;">أعلى المشروبات تحقيقاً لصافي الربح (الفترة المحددة)</h3>
+            <div id="topProfitDrinksList"></div>
+          </div>
+
+          <!-- Cost Matrix per Drink -->
+          <div class="panel-card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+              <div>
+                <h3 style="margin:0 0 4px;font-size:17px;font-weight:900;">تكلفة تحضير كل مشروب (سرية ولا تظهر للعملاء)</h3>
+                <div style="font-size:12px;color:var(--text-muted);font-weight:700;">تُحفظ التكاليف في سجل سري منفصل في Firebase وتُستخدم لحساب صافي أرباحك بدقة.</div>
+              </div>
+              <button type="button" class="btn-primary" onclick="saveCostsData(true)">حفظ التكاليف الآن</button>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <input id="costSearch" class="input" style="max-width:260px;" placeholder="ابحث عن مشروب..." oninput="renderCostMatrix()">
+              <select id="costCatFilter" class="input" style="max-width:210px;" onchange="renderCostMatrix()"></select>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>المشروب</th>
+                    <th>القسم</th>
+                    <th>سعر البيع</th>
+                    <th>تكلفة التحضير (ج.م)</th>
+                    <th>الربح للكوب</th>
+                    <th>هامش الربح</th>
+                  </tr>
+                </thead>
+                <tbody id="costMatrixBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Change Dedicated Profit Password -->
+          <div class="panel-card">
+            <h3 style="margin:0 0 8px;font-size:17px;font-weight:900;">تغيير كلمة سر قسم الأرباح السرية</h3>
+            <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);font-weight:600;">
+              تقدر تخلي كلمة سر منفصلة خاصة بقسم الأرباح أو تحتفظ بنفس كلمتك السرية.
+            </p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
+              <div class="field-group">
+                <label>كلمة السر الحالية</label>
+                <input id="curProfitPinInput" class="input" type="password" placeholder="الحالية">
+              </div>
+              <div class="field-group">
+                <label>كلمة السر الجديدة (4+ أحرف/أرقام)</label>
+                <input id="newProfitPinInput" class="input" type="password" placeholder="الجديدة">
+              </div>
+              <div class="field-group">
+                <label>تأكيد كلمة السر الجديدة</label>
+                <input id="confirmProfitPinInput" class="input" type="password" placeholder="تأكيد الجديدة">
+              </div>
+            </div>
+            <button type="button" class="btn-secondary" onclick="handleChangeProfitPin()">تحديث كلمة سر الأرباح</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3.84: PRIVATE FEEDBACK & SUGGESTIONS INBOX ==================== -->
+      <section id="tab_feedback" class="mgr-section" style="display:none;">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">متوسط التقييم العام</div>
+            <div id="fbKpiAvg" class="kpi-val">—</div>
+            <div id="fbKpiRatedCount" class="kpi-sub">من 0 تقييم</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">رسائل جديدة لم تُراجع</div>
+            <div id="fbKpiNew" class="kpi-val">0</div>
+            <div class="kpi-sub">بانتظار مراجعتك</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">اقتراحات مشروبات جديدة</div>
+            <div id="fbKpiSuggestions" class="kpi-val">0</div>
+            <div class="kpi-sub">أفكار من زباين المكان</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">ملاحظات خاصة عن الخدمة</div>
+            <div id="fbKpiComplaints" class="kpi-val">0</div>
+            <div class="kpi-sub">تصلك وحدك بسرية تامة</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+            <div class="chips-wrap" id="feedbackFilters">
+              <button class="chip selected" onclick="setFeedbackFilter('all', this)">الكل</button>
+              <button class="chip" onclick="setFeedbackFilter('new', this)">جديد</button>
+              <button class="chip" onclick="setFeedbackFilter('suggestion', this)">اقتراح مشروب</button>
+              <button class="chip" onclick="setFeedbackFilter('rating', this)">تقييم خدمة</button>
+              <button class="chip" onclick="setFeedbackFilter('complaint', this)">ملاحظة خاصة</button>
+              <button class="chip" onclick="setFeedbackFilter('reviewed', this)">تمت المراجعة</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label style="font-size:12.5px;font-weight:800;color:var(--text-muted);">صندوق الاقتراحات بالموقع:</label>
+              <select id="setFeedbackEnabled" class="input" style="width:auto;padding:6px 10px;font-size:12.5px;" onchange="toggleFeedbackVisibility()">
+                <option value="true">ظاهر للعملاء</option>
+                <option value="false">مخفي عن العملاء</option>
+              </select>
+            </div>
+          </div>
+          <div id="feedbackListContainer"></div>
         </div>
       </section>
 
@@ -841,6 +1197,22 @@
     let LOGIN_FAILS = 0;
     let PAYMENTS_UNLOCKED = false;
     let PAY_PIN_FAILS = 0;
+    let ITEM_COSTS = {};
+    let FEEDBACK_LIST = [];
+    let CRM_FILTER = "all";
+    let PROFIT_RANGE = "today";
+    let PROFITS_UNLOCKED = false;
+    let PROFIT_PIN_FAILS = 0;
+    let FEEDBACK_FILTER = "all";
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -855,6 +1227,7 @@
       const b = document.getElementById("themeBtnMgr");
       if (b) b.innerHTML = next === "dark" ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>' : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
       renderSalesChart();
+      renderPeakCharts();
     }
 
     async function loadVisitsData() {
@@ -1177,6 +1550,7 @@
 
     function handleLogout() {
       PAYMENTS_UNLOCKED = false;
+      PROFITS_UNLOCKED = false;
       ONWAY_STORE.logoutManager();
       document.getElementById("managerShell").style.display = "none";
       document.getElementById("loginGate").style.display = "grid";
@@ -1192,11 +1566,15 @@
       window.__pollT = setInterval(async () => {
         if (ONWAY_STORE.getCloudConfig().firebaseDbUrl && ONWAY_STORE.isManagerAuthenticated()) {
           ORDERS = await ONWAY_STORE.loadOrders();
-          await Promise.all([loadVisitsData(), loadCouponsData()]);
+          await Promise.all([loadVisitsData(), loadCouponsData(), loadFeedbackData()]);
           updateNewOrdersBadge();
+          updateNewFeedbackBadge();
           renderAnalytics();
           renderOrders();
           renderCouponsList();
+          renderCrmTab();
+          renderFeedbackTab();
+          if (PROFITS_UNLOCKED) renderProfitsDashboard();
           updateSchedulePreview();
         }
       }, 25000);
@@ -1213,6 +1591,8 @@
         ONWAY_STORE.loadOrders(),
         loadVisitsData(),
         loadCouponsData(),
+        loadCostsData(),
+        loadFeedbackData(),
       ]);
       SETTINGS = s;
       MENU_DATA = m;
@@ -1221,10 +1601,14 @@
       populateSettingsForm();
       populateMenuCatFilter();
       updateNewOrdersBadge();
+      updateNewFeedbackBadge();
       renderAnalytics();
       renderOrders();
       renderMenuManager();
       renderPromosTab();
+      renderCrmTab();
+      renderFeedbackTab();
+      if (PROFITS_UNLOCKED) renderProfitsDashboard();
     }
 
     function switchTab(tab) {
@@ -1234,6 +1618,9 @@
       if (tab === "analytics") renderAnalytics();
       if (tab === "promos") renderPromosTab();
       if (tab === "hours") updateSchedulePreview();
+      if (tab === "crm") renderCrmTab();
+      if (tab === "profits") renderProfitsTabGate();
+      if (tab === "feedback") renderFeedbackTab();
       if (tab === "payments") renderPaymentsTabGate();
     }
 
@@ -1333,6 +1720,7 @@
 
       updateVisitsKPI();
       renderSalesChart();
+      renderPeakCharts();
     }
 
     function renderSalesChart() {
@@ -1593,6 +1981,11 @@
       const hasOffersCat = MENU_DATA.categories.some((c) => c.id === "offers");
       editCat.innerHTML = (hasOffersCat ? "" : `<option value="offers">عروض وكومبو</option>`) +
         MENU_DATA.categories.map((c) => `<option value="${c.id}">${c.nameAr}</option>`).join("");
+      const costCat = document.getElementById("costCatFilter");
+      if (costCat) {
+        costCat.innerHTML = `<option value="all">كل الأقسام (${MENU_DATA.items.length})</option>` +
+          MENU_DATA.categories.map((c) => `<option value="${c.id}">${c.nameAr}</option>`).join("");
+      }
     }
 
     function renderMenuManager() {
@@ -1947,6 +2340,936 @@
       showToast("تم حفظ مواعيد التشغيل والدليفري بنجاح");
     }
 
+    // ---- PEAK HOURS & PEAK DAYS ANALYTICS ----
+    function getEgyptHourAndWeekday(ts) {
+      try {
+        const d = new Date(ts || Date.now());
+        const parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Africa/Cairo",
+          hour: "2-digit",
+          weekday: "short",
+          hour12: false,
+        }).formatToParts(d);
+        const hRaw = Number((parts.find((p) => p.type === "hour") || {}).value);
+        const wdStr = (parts.find((p) => p.type === "weekday") || {}).value || "Sun";
+        const wdMap = { Sat: 0, Sun: 1, Mon: 2, Tue: 3, Wed: 4, Thu: 5, Fri: 6 };
+        return {
+          hour: isNaN(hRaw) ? d.getHours() : (hRaw % 24),
+          dayIdx: wdMap[wdStr] !== undefined ? wdMap[wdStr] : ((d.getDay() + 1) % 7),
+        };
+      } catch (_) {
+        const d = new Date(ts || Date.now());
+        return { hour: d.getHours(), dayIdx: (d.getDay() + 1) % 7 };
+      }
+    }
+
+    function formatHourLabelShort(h24) {
+      const h = h24 % 24;
+      const suf = h >= 12 ? "م" : "ص";
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12}${suf}`;
+    }
+
+    function renderPeakCharts() {
+      const ranged = filterOrdersByRange(ORDERS, ANALYTICS_RANGE).filter((o) => o.status !== "cancel");
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+
+      // 1. Peak Hours (grouped into 12 two-hour slots for clean readability, plus exact peak hour detection)
+      const hourCounts = new Array(24).fill(0);
+      const dayCounts = new Array(7).fill(0);
+      const dayRevs = new Array(7).fill(0);
+      const shiftCounts = { morning: 0, afternoon: 0, evening: 0, night: 0 };
+
+      ranged.forEach((o) => {
+        const { hour, dayIdx } = getEgyptHourAndWeekday(o.createdAt);
+        hourCounts[hour]++;
+        dayCounts[dayIdx]++;
+        dayRevs[dayIdx] += Number(o.total || 0);
+        if (hour >= 6 && hour < 12) shiftCounts.morning++;
+        else if (hour >= 12 && hour < 18) shiftCounts.afternoon++;
+        else if (hour >= 18 && hour < 24) shiftCounts.evening++;
+        else shiftCounts.night++;
+      });
+
+      const maxHVal = Math.max(...hourCounts);
+      const peakHIdx = maxHVal > 0 ? hourCounts.indexOf(maxHVal) : -1;
+      const peakHEl = document.getElementById("peakHourSummary");
+      const shiftEl = document.getElementById("peakShiftSummary");
+      if (peakHEl) {
+        peakHEl.textContent = peakHIdx >= 0
+          ? `أعلى ساعة: ${formatHourLabelShort(peakHIdx)} – ${formatHourLabelShort(peakHIdx + 1)} (${maxHVal} طلب)`
+          : "أعلى ساعة: لا توجد طلبات بعد";
+      }
+      if (shiftEl) {
+        if (ranged.length) {
+          const shifts = [
+            { label: "الصباح (6ص – 12م)", val: shiftCounts.morning },
+            { label: "الظهيرة (12م – 6م)", val: shiftCounts.afternoon },
+            { label: "المساء (6م – 12ص)", val: shiftCounts.evening },
+            { label: "بعد منتصف الليل (12ص – 6ص)", val: shiftCounts.night },
+          ].sort((a, b) => b.val - a.val);
+          shiftEl.textContent = `أكثر فترة نشاطاً: ${shifts[0].label} (${shifts[0].val} طلب) · توقيت مصر`;
+        } else {
+          shiftEl.textContent = "توزيع الطلبات على مدار اليوم بتوقيت مصر (أسيوط)";
+        }
+      }
+
+      // Draw Peak Hours Canvas (12 two-hour buckets: 0-2, 2-4, ... 22-24)
+      const hCanvas = document.getElementById("peakHoursChart");
+      if (hCanvas && hCanvas.getContext) {
+        const rect = hCanvas.getBoundingClientRect();
+        if (rect.width > 0) {
+          const dpr = window.devicePixelRatio || 1;
+          hCanvas.width = rect.width * dpr;
+          hCanvas.height = 230 * dpr;
+          const ctx = hCanvas.getContext("2d");
+          ctx.scale(dpr, dpr);
+          const W = rect.width, H = 230;
+          ctx.clearRect(0, 0, W, H);
+
+          const buckets = [];
+          for (let b = 0; b < 12; b++) {
+            const hStart = b * 2;
+            buckets.push({
+              label: formatHourLabelShort(hStart),
+              count: hourCounts[hStart] + hourCounts[hStart + 1],
+            });
+          }
+          const maxB = Math.max(2, ...buckets.map((x) => x.count));
+          const padL = 12, padR = 12, padT = 24, padB = 34;
+          const cw = W - padL - padR, ch = H - padT - padB;
+          const slotW = cw / 12;
+          const barW = Math.min(28, slotW * 0.62);
+
+          ctx.strokeStyle = isDark ? "rgba(255,255,255,0.08)" : "rgba(92,64,52,0.1)";
+          ctx.lineWidth = 1;
+          for (let g = 0; g <= 2; g++) {
+            const y = padT + (ch / 2) * g;
+            ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+          }
+
+          const topBCount = Math.max(...buckets.map((x) => x.count));
+          buckets.forEach((b, i) => {
+            const cx = padL + slotW * i + slotW / 2;
+            const bh = b.count > 0 ? Math.max(5, (b.count / maxB) * ch) : 3;
+            const x = cx - barW / 2;
+            const y = padT + ch - bh;
+            const isPeak = b.count > 0 && b.count === topBCount;
+
+            ctx.fillStyle = isPeak
+              ? "#d95b26"
+              : (b.count > 0 ? (isDark ? "#c4833e" : "#7c533c") : (isDark ? "rgba(255,255,255,0.1)" : "rgba(92,64,52,0.12)"));
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(x, y, barW, bh, [6, 6, 2, 2]) : ctx.rect(x, y, barW, bh);
+            ctx.fill();
+
+            if (b.count > 0) {
+              ctx.fillStyle = isDark ? "#f6efe8" : "#2a1c15";
+              ctx.font = "700 10.5px Cairo, sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillText(b.count, cx, y - 5);
+            }
+            ctx.fillStyle = isDark ? "#b8a395" : "#6e594f";
+            ctx.font = "600 10px Cairo, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(b.label, cx, H - 11);
+          });
+        }
+      }
+
+      // 2. Peak Days Canvas (Sat..Fri)
+      const dayLabels = ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
+      const maxDVal = Math.max(...dayCounts);
+      const peakDIdx = maxDVal > 0 ? dayCounts.indexOf(maxDVal) : -1;
+      const peakDEl = document.getElementById("peakDaySummary");
+      const quietDEl = document.getElementById("peakQuietDaySummary");
+
+      if (peakDEl) {
+        peakDEl.textContent = peakDIdx >= 0
+          ? `أكثر يوم: ${dayLabels[peakDIdx]} (${maxDVal} طلب)`
+          : "أكثر يوم: لا توجد طلبات بعد";
+      }
+      if (quietDEl) {
+        if (ranged.length) {
+          let minIdx = 0;
+          for (let i = 1; i < 7; i++) {
+            if (dayCounts[i] < dayCounts[minIdx]) minIdx = i;
+          }
+          quietDEl.textContent = `أهدأ يوم في الفترة: ${dayLabels[minIdx]} (${dayCounts[minIdx]} طلب) — وقت مناسب لتفعيل عرض أو كوبون`;
+        } else {
+          quietDEl.textContent = "أكثر وأهدأ أيام الأسبوع لتحديد شيفتات العمل والعروض";
+        }
+      }
+
+      const dCanvas = document.getElementById("peakDaysChart");
+      if (dCanvas && dCanvas.getContext) {
+        const rect = dCanvas.getBoundingClientRect();
+        if (rect.width > 0) {
+          const dpr = window.devicePixelRatio || 1;
+          dCanvas.width = rect.width * dpr;
+          dCanvas.height = 230 * dpr;
+          const ctx = dCanvas.getContext("2d");
+          ctx.scale(dpr, dpr);
+          const W = rect.width, H = 230;
+          ctx.clearRect(0, 0, W, H);
+
+          const maxD = Math.max(2, ...dayCounts);
+          const padL = 14, padR = 14, padT = 24, padB = 34;
+          const cw = W - padL - padR, ch = H - padT - padB;
+          const slotW = cw / 7;
+          const barW = Math.min(40, slotW * 0.56);
+
+          ctx.strokeStyle = isDark ? "rgba(255,255,255,0.08)" : "rgba(92,64,52,0.1)";
+          ctx.lineWidth = 1;
+          for (let g = 0; g <= 2; g++) {
+            const y = padT + (ch / 2) * g;
+            ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+          }
+
+          dayCounts.forEach((cnt, i) => {
+            const cx = padL + slotW * i + slotW / 2;
+            const bh = cnt > 0 ? Math.max(5, (cnt / maxD) * ch) : 3;
+            const x = cx - barW / 2;
+            const y = padT + ch - bh;
+            const isPeak = cnt > 0 && cnt === maxDVal;
+
+            const grad = ctx.createLinearGradient(0, y, 0, padT + ch);
+            if (isPeak) {
+              grad.addColorStop(0, "#d95b26");
+              grad.addColorStop(1, "#8f3410");
+            } else if (cnt > 0) {
+              grad.addColorStop(0, isDark ? "#e3b786" : "#c4833e");
+              grad.addColorStop(1, isDark ? "#8c5b2f" : "#5c4034");
+            } else {
+              grad.addColorStop(0, isDark ? "rgba(255,255,255,0.1)" : "rgba(92,64,52,0.12)");
+              grad.addColorStop(1, isDark ? "rgba(255,255,255,0.06)" : "rgba(92,64,52,0.08)");
+            }
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(x, y, barW, bh, [7, 7, 2, 2]) : ctx.rect(x, y, barW, bh);
+            ctx.fill();
+
+            if (cnt > 0) {
+              ctx.fillStyle = isDark ? "#f6efe8" : "#2a1c15";
+              ctx.font = "700 11px Cairo, sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillText(cnt, cx, y - 5);
+            }
+            ctx.fillStyle = isDark ? "#b8a395" : "#6e594f";
+            ctx.font = "600 11px Cairo, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(dayLabels[i], cx, H - 11);
+          });
+        }
+      }
+    }
+
+    // ---- AUTOMATIC CRM & VIP CUSTOMERS ----
+    function normalizePhoneKey(phone) {
+      const d = String(phone || "").replace(/\D/g, "");
+      if (!d) return "";
+      if (d.startsWith("20") && d.length >= 12) return "0" + d.slice(2);
+      return d;
+    }
+
+    function buildCustomersList() {
+      const map = {};
+      const now = Date.now();
+      const validOrders = (ORDERS || []).filter((o) => o.status !== "cancel");
+
+      validOrders.forEach((o) => {
+        const phoneNorm = normalizePhoneKey(o.customerPhone);
+        const nameClean = (o.customerName || "").trim() || "عميل";
+        // Skip generic walk-in POS placeholder with no phone
+        if (!phoneNorm && (nameClean === "عميل الفرع" || nameClean === "عميل")) return;
+        const key = phoneNorm || ("name:" + nameClean.toLowerCase());
+
+        if (!map[key]) {
+          map[key] = {
+            key,
+            name: nameClean,
+            phone: phoneNorm,
+            ordersCount: 0,
+            totalSpent: 0,
+            lastOrderAt: 0,
+            drinks: {},
+          };
+        }
+        const c = map[key];
+        c.ordersCount += 1;
+        c.totalSpent += Number(o.total || 0);
+        const ts = Number(o.createdAt || 0);
+        if (ts >= c.lastOrderAt) {
+          c.lastOrderAt = ts;
+          if (nameClean && nameClean !== "عميل") c.name = nameClean;
+        }
+        (o.items || []).forEach((it) => {
+          const dn = it.nameAr || "";
+          if (!dn) return;
+          c.drinks[dn] = (c.drinks[dn] || 0) + Number(it.qty || 1);
+        });
+      });
+
+      return Object.values(map).map((c) => {
+        let favDrink = "—";
+        let maxQty = 0;
+        Object.keys(c.drinks).forEach((dn) => {
+          if (c.drinks[dn] > maxQty) {
+            maxQty = c.drinks[dn];
+            favDrink = dn;
+          }
+        });
+        const daysAgo = c.lastOrderAt ? Math.max(0, Math.floor((now - c.lastOrderAt) / 86400000)) : 0;
+        const isVip = c.ordersCount >= 3 || c.totalSpent >= 500;
+        const isInactive = daysAgo >= 14;
+        const tier = isVip ? "vip" : (c.ordersCount === 2 ? "regular" : "new");
+        return Object.assign(c, { favDrink, favQty: maxQty, daysAgo, isVip, isInactive, tier });
+      });
+    }
+
+    function setCrmFilter(f, btn) {
+      CRM_FILTER = f;
+      btn.parentElement.querySelectorAll(".chip").forEach((c) => c.classList.remove("selected"));
+      btn.classList.add("selected");
+      renderCrmTab();
+    }
+
+    function renderCrmTab() {
+      const tbody = document.getElementById("crmTableBody");
+      if (!tbody) return;
+
+      // Populate active coupons dropdown for quick VIP WhatsApp outreach
+      const cpSel = document.getElementById("crmCouponPicker");
+      if (cpSel) {
+        const prev = cpSel.value;
+        const activeCoupons = Object.values(COUPONS || {}).filter((c) => c && c.active !== false);
+        cpSel.innerHTML = `<option value="">رسالة متابعة بدون كود خصم</option>` +
+          activeCoupons.map((c) => {
+            const valTxt = c.type === "percent" ? `${c.value}%` : `${c.value} ج.م`;
+            return `<option value="${escapeHtml(c.code)}">إرفاق كود ${escapeHtml(c.code)} (خصم ${valTxt})</option>`;
+          }).join("");
+        if (prev && cpSel.querySelector(`option[value="${prev}"]`)) cpSel.value = prev;
+      }
+
+      const all = buildCustomersList();
+      const vipCount = all.filter((c) => c.isVip).length;
+      const repeatCount = all.filter((c) => c.ordersCount >= 2).length;
+      const inactiveCount = all.filter((c) => c.isInactive).length;
+      const totalSpentAll = all.reduce((a, c) => a + c.totalSpent, 0);
+      const avgSpend = all.length ? Math.round(totalSpentAll / all.length) : 0;
+      const topBuyer = all.slice().sort((a, b) => b.totalSpent - a.totalSpent)[0];
+
+      document.getElementById("crmKpiTotal").textContent = all.length;
+      document.getElementById("crmKpiRepeat").textContent = `${repeatCount} عميل كرر الطلب أكثر من مرة`;
+      document.getElementById("crmKpiVip").textContent = vipCount;
+      document.getElementById("crmKpiInactive").textContent = inactiveCount;
+      document.getElementById("crmKpiAvgSpend").textContent = avgSpend.toLocaleString("en-US") + " ج.م";
+      document.getElementById("crmKpiTopBuyer").textContent = topBuyer
+        ? `أكبر عميل: ${topBuyer.name} (${topBuyer.totalSpent} ج.م)`
+        : "أكبر عميل: —";
+
+      const q = (document.getElementById("crmSearch").value || "").trim().toLowerCase();
+      const sortBy = document.getElementById("crmSort").value || "spend";
+      const chosenCoupon = cpSel ? cpSel.value : "";
+
+      let list = all.filter((c) => {
+        if (CRM_FILTER === "vip" && !c.isVip) return false;
+        if (CRM_FILTER === "inactive" && !c.isInactive) return false;
+        if (CRM_FILTER === "regular" && c.tier !== "regular") return false;
+        if (CRM_FILTER === "new" && c.tier !== "new") return false;
+        if (q) {
+          const hay = `${c.name} ${c.phone} ${c.favDrink}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sortBy === "orders") return b.ordersCount - a.ordersCount || b.totalSpent - a.totalSpent;
+        if (sortBy === "recent") return b.lastOrderAt - a.lastOrderAt;
+        if (sortBy === "oldest") return a.lastOrderAt - b.lastOrderAt;
+        return b.totalSpent - a.totalSpent || b.ordersCount - a.ordersCount;
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--text-muted);font-weight:700;">لا يوجد عملاء مطابقون للفلتر الحالي</td></tr>`;
+        return;
+      }
+
+      const siteLink = window.location.protocol.startsWith("http")
+        ? (window.location.origin + window.location.pathname.replace("manager.html", ""))
+        : "https://onway-assiut.pages.dev/";
+
+      tbody.innerHTML = list.map((c) => {
+        const tierLabel = c.tier === "vip" ? "VIP" : (c.tier === "regular" ? "منتظم" : "جديد");
+        const tierCls = c.tier === "vip" ? "tier-vip" : (c.tier === "regular" ? "tier-regular" : "tier-new");
+        const dtStr = c.lastOrderAt ? new Date(c.lastOrderAt).toLocaleDateString("ar-EG") : "—";
+        const agoTxt = c.daysAgo === 0 ? "اليوم" : (c.daysAgo === 1 ? "أمس" : `منذ ${c.daysAgo} يوم`);
+
+        let waLink = "";
+        if (c.phone) {
+          const waPhone = c.phone.startsWith("0") ? "2" + c.phone : c.phone;
+          const couponObj = chosenCoupon ? COUPONS[chosenCoupon] : null;
+          let msg = `أهلاً ${c.name} من كافيه ON WAY أسيوط!`;
+          if (couponObj) {
+            const valTxt = couponObj.type === "percent" ? `${couponObj.value}%` : `${couponObj.value} ج.م`;
+            msg += ` بمناسبة إنك من عملائنا المميزين، جهزنالك كود خصم خاص (${couponObj.code}) بقيمة ${valTxt} على طلبك الجاي من موقعنا: ${siteLink}`;
+          } else if (c.isInactive) {
+            msg += ` وحشتنا طلباتك في ON WAY! لو حابب تطلب ${c.favDrink !== "—" ? c.favDrink : "مشروبك المفضل"} تقدر تطلب مباشرة من موقعنا: ${siteLink}`;
+          } else {
+            msg += ` شكراً لطلبك الدائم من ON WAY، يسعدنا دايماً خدمتك عبر موقعنا: ${siteLink}`;
+          }
+          waLink = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+        }
+
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(c.name)}</strong>
+              <span class="crm-tier-badge ${tierCls}">${tierLabel}</span>
+              ${c.isInactive ? `<span class="crm-tier-badge tier-inactive">خامل</span>` : ""}
+            </td>
+            <td dir="ltr" style="text-align:right;font-weight:700;">${c.phone ? escapeHtml(c.phone) : "—"}</td>
+            <td><strong>${c.ordersCount}</strong></td>
+            <td style="font-weight:900;color:var(--brand);">${c.totalSpent.toLocaleString("en-US")} ج.م</td>
+            <td>${escapeHtml(c.favDrink)}${c.favQty > 1 ? ` <small style="color:var(--text-muted);">(${c.favQty})</small>` : ""}</td>
+            <td>
+              <div style="font-weight:700;font-size:12.5px;">${dtStr}</div>
+              <div style="font-size:11px;color:var(--text-muted);">${agoTxt}</div>
+            </td>
+            <td>
+              ${c.phone ? `
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <a href="${waLink}" target="_blank" rel="noopener" class="btn-secondary" style="padding:5px 10px;font-size:12px;text-decoration:none;color:var(--success);font-weight:800;">${chosenCoupon ? "إرسال كود واتساب" : "متابعة واتساب"}</a>
+                  <a href="tel:${escapeHtml(c.phone)}" class="btn-secondary" style="padding:5px 9px;font-size:12px;text-decoration:none;">اتصال</a>
+                </div>` : `<span style="font-size:12px;color:var(--text-muted);">بدون رقم</span>`}
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function exportCrmCSV() {
+      const all = buildCustomersList().sort((a, b) => b.totalSpent - a.totalSpent);
+      const rows = [["الاسم", "التصنيف", "الموبايل", "عدد الطلبات", "إجمالي الإنفاق (ج.م)", "المشروب المفضل", "آخر طلب", "أيام منذ آخر طلب"]];
+      all.forEach((c) => {
+        const tierLabel = c.tier === "vip" ? "VIP" : (c.tier === "regular" ? "منتظم" : "جديد");
+        rows.push([
+          c.name,
+          tierLabel + (c.isInactive ? " - خامل" : ""),
+          c.phone || "",
+          c.ordersCount,
+          c.totalSpent,
+          c.favDrink,
+          c.lastOrderAt ? new Date(c.lastOrderAt).toLocaleDateString("ar-EG") : "",
+          c.daysAgo
+        ]);
+      });
+      const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      downloadBlob(csv, `ONWAY-Customers-VIP-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8;");
+      showToast("تم تصدير دليل العملاء بنجاح");
+    }
+
+    // ---- SECRET COST & REAL NET PROFIT (PRIVATE FIREBASE NODE /private_costs) ----
+    async function loadCostsData() {
+      try {
+        const local = JSON.parse(localStorage.getItem("onway_pro_costs_v1") || "{}");
+        if (local && typeof local === "object") ITEM_COSTS = local;
+      } catch (_) { ITEM_COSTS = {}; }
+      const dbUrl = getMgrDbUrl();
+      if (!dbUrl) return ITEM_COSTS;
+      try {
+        const res = await fetch(`${dbUrl}/private_costs.json`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === "object") {
+            ITEM_COSTS = data;
+            try { localStorage.setItem("onway_pro_costs_v1", JSON.stringify(ITEM_COSTS)); } catch (_) {}
+          }
+        }
+      } catch (_) {}
+      return ITEM_COSTS;
+    }
+
+    async function saveCostsData(notify) {
+      try { localStorage.setItem("onway_pro_costs_v1", JSON.stringify(ITEM_COSTS)); } catch (_) {}
+      const dbUrl = getMgrDbUrl();
+      if (dbUrl) {
+        try {
+          await fetch(`${dbUrl}/private_costs.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(ITEM_COSTS),
+          });
+        } catch (_) {}
+      }
+      if (notify) showToast("تم حفظ تكاليف التحضير السرية ومزامنتها");
+    }
+
+    function getStoredProfitPinHash() {
+      const own = (SETTINGS && SETTINGS.profitPinHash) ? String(SETTINGS.profitPinHash).trim() : "";
+      if (own) return own;
+      try {
+        const loc = (localStorage.getItem("onway_profit_pin_hash_v1") || "").trim();
+        if (loc) return loc;
+      } catch (_) {}
+      // Seamless fallback: if owner already set a secret password in Payments, accept it
+      return getStoredPaymentPinHash();
+    }
+
+    function renderProfitsTabGate() {
+      const lockView = document.getElementById("profitsLockView");
+      const contentView = document.getElementById("profitsContentView");
+      const setupBox = document.getElementById("profitPinSetupBox");
+      const unlockBox = document.getElementById("profitPinUnlockBox");
+      if (!lockView || !contentView) return;
+
+      const pinHash = getStoredProfitPinHash();
+      if (PROFITS_UNLOCKED && pinHash) {
+        lockView.style.display = "none";
+        contentView.style.display = "block";
+        renderProfitsDashboard();
+        return;
+      }
+
+      contentView.style.display = "none";
+      lockView.style.display = "block";
+      if (!pinHash) {
+        setupBox.style.display = "block";
+        unlockBox.style.display = "none";
+        document.getElementById("profitSetupErr").textContent = "";
+      } else {
+        setupBox.style.display = "none";
+        unlockBox.style.display = "block";
+        document.getElementById("profitUnlockErr").textContent = "";
+        const usingPayPin = !(SETTINGS && SETTINGS.profitPinHash) && Boolean(getStoredPaymentPinHash());
+        const hintEl = document.getElementById("profitUnlockHint");
+        if (hintEl) {
+          hintEl.textContent = usingPayPin
+            ? "أدخل نفس كلمة السر السرية الخاصة بقسم طرق الدفع لفتح قسم الأرباح والتكاليف."
+            : "أدخل كلمة السر السرية الخاصة بقسم الأرباح لعرض وتعديل التكاليف وصافي الربح.";
+        }
+      }
+    }
+
+    async function handleSetupProfitPin(e) {
+      e.preventDefault();
+      const err = document.getElementById("profitSetupErr");
+      const p1 = (document.getElementById("setupProfitPin1").value || "").trim();
+      const p2 = (document.getElementById("setupProfitPin2").value || "").trim();
+      if (p1.length < 4) { err.textContent = "كلمة السر يجب أن تكون 4 أحرف أو أرقام على الأقل"; return; }
+      if (p1 !== p2) { err.textContent = "كلمتا السر غير متطابقتين"; return; }
+      err.textContent = "";
+      const hash = await hashPaymentPin(p1);
+      try { localStorage.setItem("onway_profit_pin_hash_v1", hash); } catch (_) {}
+      SETTINGS = await ONWAY_STORE.saveSettings(Object.assign({}, SETTINGS, { profitPinHash: hash }));
+      document.getElementById("setupProfitPin1").value = "";
+      document.getElementById("setupProfitPin2").value = "";
+      PROFITS_UNLOCKED = true;
+      renderProfitsTabGate();
+      showToast("تم تعيين كلمة سر قسم الأرباح وفتح القسم بنجاح");
+    }
+
+    async function handleUnlockProfitsTab(e) {
+      e.preventDefault();
+      const err = document.getElementById("profitUnlockErr");
+      if (PROFIT_PIN_FAILS >= 5) {
+        err.textContent = "تم تجاوز المحاولات المسموحة مؤقتاً. انتظر 30 ثانية.";
+        return;
+      }
+      const entered = (document.getElementById("unlockProfitPinInput").value || "").trim();
+      const savedHash = getStoredProfitPinHash();
+      const enteredHash = await hashPaymentPin(entered);
+      if (enteredHash === savedHash) {
+        PROFIT_PIN_FAILS = 0;
+        err.textContent = "";
+        document.getElementById("unlockProfitPinInput").value = "";
+        PROFITS_UNLOCKED = true;
+        renderProfitsTabGate();
+      } else {
+        PROFIT_PIN_FAILS++;
+        err.textContent = `كلمة السر غير صحيحة (محاولة ${PROFIT_PIN_FAILS} من 5)`;
+        if (PROFIT_PIN_FAILS >= 5) {
+          setTimeout(() => { PROFIT_PIN_FAILS = 0; err.textContent = ""; }, 30000);
+        }
+      }
+    }
+
+    function lockProfitsTabNow() {
+      PROFITS_UNLOCKED = false;
+      renderProfitsTabGate();
+      showToast("تم قفل قسم الأرباح السرية");
+    }
+
+    async function handleChangeProfitPin() {
+      const cur = (document.getElementById("curProfitPinInput").value || "").trim();
+      const next = (document.getElementById("newProfitPinInput").value || "").trim();
+      const conf = (document.getElementById("confirmProfitPinInput").value || "").trim();
+
+      const savedHash = getStoredProfitPinHash();
+      const curHash = await hashPaymentPin(cur);
+      if (curHash !== savedHash) return showToast("كلمة السر الحالية غير صحيحة");
+      if (next.length < 4) return showToast("كلمة السر الجديدة يجب أن تكون 4 أحرف أو أرقام على الأقل");
+      if (next !== conf) return showToast("كلمتا السر الجديدتان غير متطابقتين");
+
+      const newHash = await hashPaymentPin(next);
+      try { localStorage.setItem("onway_profit_pin_hash_v1", newHash); } catch (_) {}
+      SETTINGS = await ONWAY_STORE.saveSettings(Object.assign({}, SETTINGS, { profitPinHash: newHash }));
+      document.getElementById("curProfitPinInput").value = "";
+      document.getElementById("newProfitPinInput").value = "";
+      document.getElementById("confirmProfitPinInput").value = "";
+      showToast("تم تحديث كلمة سر قسم الأرباح السرية بنجاح");
+    }
+
+    function setProfitRange(range, btn) {
+      PROFIT_RANGE = range;
+      btn.parentElement.querySelectorAll(".chip").forEach((c) => c.classList.remove("selected"));
+      btn.classList.add("selected");
+      renderProfitsDashboard();
+    }
+
+    function filterOrdersForProfit(orders, range) {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+      if (range === "today") return orders.filter((o) => (o.createdAt || 0) >= startOfToday);
+      if (range === "7d") return orders.filter((o) => (o.createdAt || 0) >= startOfToday - 6 * 86400000);
+      if (range === "month") return orders.filter((o) => (o.createdAt || 0) >= startOfMonth);
+      if (range === "30d") return orders.filter((o) => (o.createdAt || 0) >= startOfToday - 29 * 86400000);
+      return orders;
+    }
+
+    function computeProfitStats(ordersList) {
+      let itemSalesNet = 0;
+      let totalCost = 0;
+      let totalDelivery = 0;
+      const missingCostNames = new Set();
+      const byDrink = {};
+
+      ordersList.forEach((o) => {
+        if (o.status === "cancel") return;
+        const sub = Number(o.subtotal || 0);
+        const disc = Math.min(sub, Number(o.discount || 0));
+        const netRatio = sub > 0 ? Math.max(0, (sub - disc) / sub) : 1;
+        totalDelivery += Number(o.deliveryFee || 0);
+
+        (o.items || []).forEach((it) => {
+          const qty = Number(it.qty || 1);
+          const lineGross = Number(it.lineTotal || (Number(it.unitPrice || 0) * qty));
+          const lineNet = lineGross * netRatio;
+          const unitCost = Number(ITEM_COSTS[String(it.id)] ?? 0);
+          if (!(String(it.id) in ITEM_COSTS) || unitCost <= 0) {
+            missingCostNames.add(it.nameAr || ("صنف #" + it.id));
+          }
+          const lineCost = unitCost * qty;
+          itemSalesNet += lineNet;
+          totalCost += lineCost;
+
+          const k = String(it.id || it.nameAr);
+          if (!byDrink[k]) byDrink[k] = { id: it.id, name: it.nameAr || "صنف", qty: 0, sales: 0, cost: 0, profit: 0 };
+          byDrink[k].qty += qty;
+          byDrink[k].sales += lineNet;
+          byDrink[k].cost += lineCost;
+          byDrink[k].profit += (lineNet - lineCost);
+        });
+      });
+
+      const netProfit = Math.round(itemSalesNet - totalCost);
+      const margin = itemSalesNet > 0 ? Math.round(((itemSalesNet - totalCost) / itemSalesNet) * 100) : 0;
+      return {
+        sales: Math.round(itemSalesNet),
+        cost: Math.round(totalCost),
+        netProfit,
+        margin,
+        totalDelivery: Math.round(totalDelivery),
+        missingCount: missingCostNames.size,
+        byDrink: Object.values(byDrink).sort((a, b) => b.profit - a.profit),
+      };
+    }
+
+    function renderProfitsDashboard() {
+      const rangedOrders = filterOrdersForProfit(ORDERS, PROFIT_RANGE);
+      const todayOrders = filterOrdersForProfit(ORDERS, "today");
+      const monthOrders = filterOrdersForProfit(ORDERS, "month");
+
+      const st = computeProfitStats(rangedOrders);
+      const stToday = computeProfitStats(todayOrders);
+      const stMonth = computeProfitStats(monthOrders);
+
+      const warnEl = document.getElementById("profitMissingCostWarn");
+      if (warnEl) {
+        if (st.missingCount > 0) {
+          warnEl.style.display = "block";
+          warnEl.textContent = `تنبيه: يوجد ${st.missingCount} صنف مباع في هذه الفترة لم تُحدد تكلفة تحضيره بعد — أدخل تكلفة كل صنف في الجدول بالأسفل لحساب صافي الربح الحقيقي بدقة.`;
+        } else {
+          warnEl.style.display = "none";
+        }
+      }
+
+      document.getElementById("profKpiNet").textContent = st.netProfit.toLocaleString("en-US") + " ج.م";
+      document.getElementById("profKpiMargin").textContent = `هامش الربح: ${st.margin}% · رسوم توصيل منفصلة: ${st.totalDelivery} ج.م`;
+      document.getElementById("profKpiSales").textContent = st.sales.toLocaleString("en-US") + " ج.م";
+      document.getElementById("profKpiCost").textContent = `تكلفة التحضير: ${st.cost.toLocaleString("en-US")} ج.م`;
+      document.getElementById("profKpiTodayNet").textContent = stToday.netProfit.toLocaleString("en-US") + " ج.م";
+      document.getElementById("profKpiTodaySub").textContent = `مبيعات: ${stToday.sales} · تكلفة: ${stToday.cost} ج.م`;
+      document.getElementById("profKpiMonthNet").textContent = stMonth.netProfit.toLocaleString("en-US") + " ج.م";
+      document.getElementById("profKpiMonthSub").textContent = `مبيعات: ${stMonth.sales} · تكلفة: ${stMonth.cost} ج.م`;
+
+      const topBox = document.getElementById("topProfitDrinksList");
+      if (!st.byDrink.length) {
+        topBox.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);font-size:13px;font-weight:700;">لا توجد مبيعات في هذه الفترة بعد</div>`;
+      } else {
+        const topList = st.byDrink.slice(0, 8);
+        const maxP = Math.max(1, ...topList.map((d) => Math.max(0, d.profit)));
+        topBox.innerHTML = topList.map((d, idx) => {
+          const p = Math.round(d.profit);
+          const s = Math.round(d.sales);
+          const c = Math.round(d.cost);
+          const m = s > 0 ? Math.round((p / s) * 100) : 0;
+          const pctW = p > 0 ? Math.min(100, Math.round((p / maxP) * 100)) : 0;
+          return `
+            <div style="margin-bottom:10px;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:13px;font-weight:800;">
+                <span>${idx + 1}. ${escapeHtml(d.name)} (${d.qty} كوب)</span>
+                <span style="color:var(--success);">ربح صافي: ${p} ج.م (${m}%) <small style="color:var(--text-muted);font-weight:700;">· بيع ${s} / تكلفة ${c}</small></span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pctW}%"></div></div>
+            </div>`;
+        }).join("");
+      }
+
+      renderCostMatrix();
+    }
+
+    function renderCostMatrix() {
+      const tbody = document.getElementById("costMatrixBody");
+      if (!tbody) return;
+      const q = (document.getElementById("costSearch").value || "").trim().toLowerCase();
+      const cf = (document.getElementById("costCatFilter").value || "all");
+
+      const items = (MENU_DATA.items || []).filter((i) => {
+        if (cf !== "all" && i.cat !== cf) return false;
+        if (q && !`${i.nameAr} ${i.nameEn || ""}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      tbody.innerHTML = items.map((i) => {
+        const cat = (MENU_DATA.categories || []).find((c) => c.id === i.cat);
+        const sellPrice = (Array.isArray(i.sizes) && i.sizes.length)
+          ? Math.min(...i.sizes.map((s) => Number(s.price)))
+          : Number(i.price || 0);
+        const costVal = String(i.id) in ITEM_COSTS ? Number(ITEM_COSTS[String(i.id)]) : "";
+        const hasCost = costVal !== "" && !isNaN(costVal) && costVal >= 0;
+        const unitProfit = hasCost ? (sellPrice - costVal) : null;
+        const margin = hasCost && sellPrice > 0 ? Math.round((unitProfit / sellPrice) * 100) : null;
+        const profitColor = unitProfit === null ? "var(--text-muted)" : (unitProfit >= 0 ? "var(--success)" : "var(--danger)");
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(i.nameAr)}</strong></td>
+            <td style="font-size:12.5px;color:var(--text-muted);">${cat ? escapeHtml(cat.nameAr) : escapeHtml(i.cat)}</td>
+            <td style="font-weight:800;">${sellPrice} ج.م</td>
+            <td>
+              <input type="number" step="0.5" min="0" class="input" style="width:96px;padding:6px 8px;" value="${costVal}" placeholder="0" onchange="updateItemCost(${i.id}, this.value)">
+            </td>
+            <td style="font-weight:900;color:${profitColor};">${unitProfit !== null ? (Math.round(unitProfit * 10) / 10) + " ج.م" : "—"}</td>
+            <td style="font-weight:800;color:${profitColor};">${margin !== null ? margin + "%" : "—"}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    async function updateItemCost(id, val) {
+      const raw = String(val || "").trim();
+      if (raw === "") {
+        delete ITEM_COSTS[String(id)];
+      } else {
+        ITEM_COSTS[String(id)] = Math.max(0, Number(raw) || 0);
+      }
+      await saveCostsData(false);
+      renderProfitsDashboard();
+    }
+
+    function exportProfitsCSV() {
+      const st = computeProfitStats(filterOrdersForProfit(ORDERS, PROFIT_RANGE));
+      const rows = [["المشروب", "الكمية المباعة", "صافي المبيعات (ج.م)", "إجمالي التكلفة (ج.م)", "صافي الربح (ج.م)", "هامش الربح (%)"]];
+      st.byDrink.forEach((d) => {
+        const s = Math.round(d.sales), c = Math.round(d.cost), p = Math.round(d.profit);
+        const m = s > 0 ? Math.round((p / s) * 100) : 0;
+        rows.push([d.name, d.qty, s, c, p, m + "%"]);
+      });
+      rows.push(["الإجمالي", "", st.sales, st.cost, st.netProfit, st.margin + "%"]);
+      const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      downloadBlob(csv, `ONWAY-Profits-${PROFIT_RANGE}-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8;");
+      showToast("تم تصدير تقرير الأرباح بنجاح");
+    }
+
+    // ---- PRIVATE FEEDBACK & SUGGESTIONS INBOX ----
+    async function loadFeedbackData() {
+      let mapObj = {};
+      try {
+        const local = JSON.parse(localStorage.getItem("onway_pro_feedback_v1") || "{}");
+        if (local && typeof local === "object") mapObj = local;
+      } catch (_) {}
+
+      const dbUrl = getMgrDbUrl();
+      if (dbUrl) {
+        try {
+          const res = await fetch(`${dbUrl}/feedback.json`);
+          if (res.ok) {
+            const data = await res.json();
+            mapObj = data && typeof data === "object" ? data : {};
+            try { localStorage.setItem("onway_pro_feedback_v1", JSON.stringify(mapObj)); } catch (_) {}
+          }
+        } catch (_) {}
+      }
+
+      FEEDBACK_LIST = Object.keys(mapObj).map((k) => Object.assign({ id: k }, mapObj[k]))
+        .filter((x) => x && x.message)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      return FEEDBACK_LIST;
+    }
+
+    function updateNewFeedbackBadge() {
+      const n = (FEEDBACK_LIST || []).filter((f) => f.status !== "reviewed").length;
+      const b = document.getElementById("newFeedbackBadge");
+      if (!b) return;
+      b.style.display = n > 0 ? "inline-flex" : "none";
+      b.textContent = n;
+    }
+
+    function setFeedbackFilter(f, btn) {
+      FEEDBACK_FILTER = f;
+      btn.parentElement.querySelectorAll(".chip").forEach((c) => c.classList.remove("selected"));
+      btn.classList.add("selected");
+      renderFeedbackTab();
+    }
+
+    async function toggleFeedbackVisibility() {
+      const enabled = document.getElementById("setFeedbackEnabled").value === "true";
+      SETTINGS = await ONWAY_STORE.saveSettings(Object.assign({}, SETTINGS, { feedbackEnabled: enabled }));
+      showToast(enabled ? "تم إظهار صندوق الاقتراحات في الموقع" : "تم إخفاء صندوق الاقتراحات عن العملاء");
+    }
+
+    function renderStarsInlineSVG(rating) {
+      const r = Number(rating || 0);
+      if (r <= 0) return "";
+      const filled = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+      const empty = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="opacity:0.35;" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+      let out = '<span class="fb-stars-inline">';
+      for (let i = 1; i <= 5; i++) out += (i <= r ? filled : empty);
+      out += ` <strong style="font-size:12px;margin-right:3px;">(${r}/5)</strong></span>`;
+      return out;
+    }
+
+    function renderFeedbackTab() {
+      const box = document.getElementById("feedbackListContainer");
+      if (!box) return;
+
+      const all = FEEDBACK_LIST || [];
+      const rated = all.filter((f) => Number(f.rating || 0) > 0);
+      const avg = rated.length ? (rated.reduce((a, f) => a + Number(f.rating || 0), 0) / rated.length).toFixed(1) : "—";
+      const newCount = all.filter((f) => f.status !== "reviewed").length;
+      const sugCount = all.filter((f) => f.type === "suggestion").length;
+      const compCount = all.filter((f) => f.type === "complaint").length;
+
+      document.getElementById("fbKpiAvg").textContent = avg === "—" ? "—" : `${avg} / 5`;
+      document.getElementById("fbKpiRatedCount").textContent = `من ${rated.length} تقييم`;
+      document.getElementById("fbKpiNew").textContent = newCount;
+      document.getElementById("fbKpiSuggestions").textContent = sugCount;
+      document.getElementById("fbKpiComplaints").textContent = compCount;
+
+      const list = all.filter((f) => {
+        if (FEEDBACK_FILTER === "new") return f.status !== "reviewed";
+        if (FEEDBACK_FILTER === "reviewed") return f.status === "reviewed";
+        if (FEEDBACK_FILTER === "suggestion") return f.type === "suggestion";
+        if (FEEDBACK_FILTER === "rating") return f.type === "rating";
+        if (FEEDBACK_FILTER === "complaint") return f.type === "complaint";
+        return true;
+      });
+
+      if (!list.length) {
+        box.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-muted);font-weight:700;">لا توجد اقتراحات أو تقييمات مطابقة حالياً</div>`;
+        return;
+      }
+
+      const typeMap = {
+        rating: { label: "تقييم خدمة", cls: "st-done" },
+        suggestion: { label: "اقتراح مشروب", cls: "st-prep" },
+        complaint: { label: "ملاحظة خاصة", cls: "st-cancel" },
+      };
+
+      box.innerHTML = list.map((f) => {
+        const tm = typeMap[f.type] || typeMap.rating;
+        const isRev = f.status === "reviewed";
+        const dt = f.createdAt ? new Date(f.createdAt).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }) : "";
+        const phoneClean = normalizePhoneKey(f.phone);
+        const waPhone = phoneClean ? (phoneClean.startsWith("0") ? "2" + phoneClean : phoneClean) : "";
+        const safeId = String(f.id || "").replace(/'/g, "");
+
+        return `
+          <div class="fb-card ${isRev ? "" : "is-new"}">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                <span class="status-badge ${tm.cls}">${tm.label}</span>
+                <span class="status-badge ${isRev ? "st-done" : "st-new"}">${isRev ? "تمت المراجعة" : "جديد"}</span>
+                ${renderStarsInlineSVG(f.rating)}
+              </div>
+              <span style="font-size:11.5px;color:var(--text-muted);font-weight:700;">${dt}</span>
+            </div>
+            <div style="font-size:14px;font-weight:700;line-height:1.65;margin-bottom:9px;white-space:pre-wrap;">${escapeHtml(f.message)}</div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;">
+              <div style="color:var(--text-muted);font-weight:700;">
+                المرسل: <strong style="color:var(--text);">${escapeHtml(f.name || "عميل مجهول")}</strong>
+                ${phoneClean ? ` · <a href="tel:${escapeHtml(phoneClean)}" style="color:var(--brand);font-weight:800;">${escapeHtml(phoneClean)}</a>` : ""}
+                ${waPhone ? ` · <a href="https://wa.me/${waPhone}?text=${encodeURIComponent("أهلاً بك من إدارة ON WAY أسيوط! شكراً جداً لملاحظتك واقتراحك القيم، وحبينا نتواصل معاك بخصوص رسالتك.")}" target="_blank" rel="noopener" style="color:var(--success);font-weight:800;text-decoration:none;">رد على واتساب</a>` : ""}
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="chip ${isRev ? "selected" : ""}" style="padding:4px 10px;" onclick="toggleFeedbackReviewed('${safeId}')">${isRev ? "إرجاع كجديد" : "تمت المراجعة"}</button>
+                <button type="button" class="btn-secondary" style="padding:4px 10px;font-size:12px;color:var(--danger);" onclick="deleteFeedbackItem('${safeId}')">حذف</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    async function toggleFeedbackReviewed(id) {
+      const item = FEEDBACK_LIST.find((f) => f.id === id);
+      if (!item) return;
+      item.status = item.status === "reviewed" ? "new" : "reviewed";
+      try {
+        const local = JSON.parse(localStorage.getItem("onway_pro_feedback_v1") || "{}");
+        if (local[id]) local[id].status = item.status;
+        localStorage.setItem("onway_pro_feedback_v1", JSON.stringify(local));
+      } catch (_) {}
+      const dbUrl = getMgrDbUrl();
+      if (dbUrl) {
+        fetch(`${dbUrl}/feedback/${encodeURIComponent(id)}/status.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(item.status),
+        }).catch(() => {});
+      }
+      updateNewFeedbackBadge();
+      renderFeedbackTab();
+      showToast(item.status === "reviewed" ? "تم تحديد الرسالة كمقروءة" : "تم إرجاع الرسالة كجديدة");
+    }
+
+    async function deleteFeedbackItem(id) {
+      if (!confirm("حذف هذه الرسالة نهائياً؟")) return;
+      FEEDBACK_LIST = FEEDBACK_LIST.filter((f) => f.id !== id);
+      try {
+        const local = JSON.parse(localStorage.getItem("onway_pro_feedback_v1") || "{}");
+        delete local[id];
+        localStorage.setItem("onway_pro_feedback_v1", JSON.stringify(local));
+      } catch (_) {}
+      const dbUrl = getMgrDbUrl();
+      if (dbUrl) {
+        fetch(`${dbUrl}/feedback/${encodeURIComponent(id)}.json`, { method: "DELETE" }).catch(() => {});
+      }
+      updateNewFeedbackBadge();
+      renderFeedbackTab();
+      showToast("تم حذف الرسالة");
+    }
+
     // ---- PAYMENT METHODS & DEDICATED PASSWORD LOCK ----
     async function hashPaymentPin(str) {
       const s = "ONWAY_PAY_PIN_V1::" + String(str || "");
@@ -2174,6 +3497,8 @@
       document.getElementById("setMinOrder").value = s.minOrder ?? 50;
       document.getElementById("setWaNum").value = s.whatsappNumber || "201201111945";
       document.getElementById("setAddress").value = s.address || "";
+      const fbVisEl = document.getElementById("setFeedbackEnabled");
+      if (fbVisEl) fbVisEl.value = s.feedbackEnabled === false ? "false" : "true";
       document.getElementById("setFbUrl").value = ONWAY_STORE.getCloudConfig().firebaseDbUrl || "";
       if (window.location.protocol.startsWith("http")) {
         document.getElementById("qrUrlInput").value = window.location.origin + window.location.pathname.replace("manager.html", "");
@@ -2210,8 +3535,8 @@
       if (!cfg.firebaseDbUrl) return showToast("أدخل رابط Firebase واضغط اختبار وحفظ أولاً");
       try {
         await ONWAY_STORE.pushAllToCloud();
-        await saveCouponsData();
-        showToast("تمت مزامنة المنيو والكوبونات والإعدادات على السحابة");
+        await Promise.all([saveCouponsData(), saveCostsData(false)]);
+        showToast("تمت مزامنة المنيو والكوبونات والتكاليف والإعدادات على السحابة");
       } catch (e) {
         showToast("فشلت المزامنة — تأكد من اتصال الإنترنت وإعدادات Firebase");
       }
@@ -2256,7 +3581,7 @@
     }
 
     function exportFullBackup() {
-      const backup = { exportedAt: new Date().toISOString(), settings: SETTINGS, menu: MENU_DATA, orders: ORDERS, coupons: COUPONS };
+      const backup = { exportedAt: new Date().toISOString(), settings: SETTINGS, menu: MENU_DATA, orders: ORDERS, coupons: COUPONS, costs: ITEM_COSTS, feedback: FEEDBACK_LIST };
       downloadBlob(JSON.stringify(backup, null, 2), `onway-backup-${new Date().toISOString().slice(0, 10)}.json`, "application/json");
       showToast("تم تحميل النسخة الاحتياطية");
     }
@@ -2272,6 +3597,7 @@
           if (data.menu) await ONWAY_STORE.saveMenu(data.menu);
           if (Array.isArray(data.orders)) localStorage.setItem("onway_pro_orders_v2", JSON.stringify(data.orders));
           if (data.coupons && typeof data.coupons === "object") { COUPONS = data.coupons; await saveCouponsData(); }
+          if (data.costs && typeof data.costs === "object") { ITEM_COSTS = data.costs; await saveCostsData(false); }
           await refreshAllData();
           showToast("تمت استعادة النسخة الاحتياطية بنجاح");
         } catch (_) {
