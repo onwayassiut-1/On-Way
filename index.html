@@ -199,6 +199,106 @@
       border-radius: 10px;
       cursor: pointer;
     }
+    /* Electronic Payment Methods (InstaPay & Vodafone Cash) */
+    .pay-section {
+      margin-top: 14px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .pay-section-title {
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--brand-deep);
+      margin-bottom: 9px;
+    }
+    .pay-methods-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 7px;
+    }
+    .pay-method-btn {
+      border: 1.5px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 9px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .pay-method-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .epay-panel {
+      margin-top: 11px;
+      padding: 11px 12px;
+      background: var(--bg-elev);
+      border: 1.5px dashed rgba(196,131,62,0.5);
+      border-radius: 14px;
+      font-size: 12.5px;
+    }
+    .epay-dest-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 7px 0 9px;
+    }
+    .epay-dest-val {
+      font-weight: 900;
+      font-size: 13.5px;
+      color: var(--brand-deep);
+      direction: ltr;
+      unicode-bidi: plaintext;
+      word-break: break-all;
+    }
+    [data-theme="dark"] .epay-dest-val { color: #f6efe8; }
+    .epay-copy-btn {
+      border: none;
+      background: var(--brand);
+      color: #fff;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .epay-review-note {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(196,131,62,0.12);
+      border: 1px solid rgba(196,131,62,0.34);
+      color: var(--brand-deep);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.55;
+    }
+    [data-theme="dark"] .epay-review-note { color: #f6efe8; }
+    .epay-ocr-box {
+      margin-top: 7px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
   </style>
 </head>
 <body>
@@ -389,6 +489,38 @@
         <div class="sum-line total"><span>الإجمالي</span><span id="sumTotal">0 ج.م</span></div>
       </div>
 
+      <!-- Payment Method Section (Cash always available; InstaPay / Wallet controlled by Manager) -->
+      <div id="paymentMethodSection" class="pay-section" style="display:none;">
+        <div class="pay-section-title">طريقة الدفع</div>
+        <div id="payMethodsGrid" class="pay-methods-grid"></div>
+        <div id="epayPanel" class="epay-panel" style="display:none;">
+          <div id="epayHeaderInfo" style="font-weight:800;color:var(--brand-deep);"></div>
+          <div class="epay-dest-row">
+            <span id="epayDestValue" class="epay-dest-val"></span>
+            <button type="button" class="epay-copy-btn" onclick="copyEpayDestination()">نسخ</button>
+          </div>
+          <div id="epayLinkWrap" style="margin-bottom:9px;display:none;">
+            <a id="epayDirectLink" href="#" target="_blank" rel="noopener" class="btn-secondary" style="display:inline-flex;align-items:center;justify-content:center;width:100%;text-decoration:none;font-size:12.5px;padding:7px 10px;">فتح رابط الدفع المباشر</a>
+          </div>
+          <div style="font-size:12px;font-weight:800;margin-bottom:8px;color:var(--brand);">
+            المبلغ المطلوب تحويله: <span id="epayAmountDue">0 ج.م</span>
+          </div>
+          <div class="field-group" style="margin-bottom:9px;">
+            <label style="font-size:12px;">رقم التحويل أو الرقم المحوّل منه *</label>
+            <input id="payTransferRef" class="input" placeholder="مثال: 010xxxxxxxx أو اسم حساب إنستا باي">
+          </div>
+          <div class="field-group" style="margin-bottom:4px;">
+            <label style="font-size:12px;">اختيار صورة التحويل لقراءة التاريخ والوقت تلقائياً (اختياري — لا تُحفظ على الموقع)</label>
+            <input id="payReceiptFile" type="file" accept="image/*" class="input" style="padding:6px 8px;font-size:12px;" onchange="handleReceiptScan(event)">
+            <div style="font-size:11px;color:var(--text-muted);font-weight:700;margin-top:4px;">
+              الصورة تُقرأ على جهازك فقط لإضافة التاريخ والوقت احتياطياً لرسالة واتساب، وبعد فتح واتساب ارفق الصورة في المحادثة.
+            </div>
+            <div id="payOcrStatus" class="epay-ocr-box" style="display:none;"></div>
+          </div>
+          <div id="epayReviewNotice" class="epay-review-note"></div>
+        </div>
+      </div>
+
       <div style="margin-top:14px;">
         <div style="font-weight:900;font-size:14.5px;margin-bottom:10px;color:var(--brand-deep);">بيانات التواصل والاستلام</div>
         <div class="field-group">
@@ -423,6 +555,23 @@
     </div>
   </aside>
 
+  <!-- Electronic Payment Confirmation Modal -->
+  <div id="orderConfirmModal" class="modal gpu" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div>
+        <h3 style="margin:0;font-size:18px;font-weight:900;">تم تسجيل طلبك بنجاح</h3>
+        <div id="ocOrderCode" style="font-size:12.5px;color:var(--brand);font-weight:800;margin-top:2px;"></div>
+      </div>
+      <button class="close-x" onclick="closeAllOverlays()">✕</button>
+    </div>
+    <div id="ocBody" style="margin-top:12px;font-size:13.5px;line-height:1.7;"></div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+      <button id="ocShareBtn" type="button" class="btn-primary" style="display:none;width:100%;" onclick="shareReceiptWithWhatsApp()">مشاركة صورة التحويل مع الرسالة</button>
+      <button id="ocReopenWaBtn" type="button" class="btn-primary" style="width:100%;" onclick="reopenLastWhatsApp()">فتح محادثة واتساب</button>
+      <button type="button" class="btn-secondary" style="width:100%;" onclick="closeAllOverlays()">إغلاق</button>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast"></div>
 
@@ -440,6 +589,12 @@
     let MODAL_STATE = null;
     let COUPONS = {};
     let APPLIED_COUPON = null;
+    let PAYMENT_METHOD = "cash";
+    let TEMP_RECEIPT_FILE = null;
+    let RECEIPT_SCAN_INFO = null;
+    let RECEIPT_SCANNING = false;
+    let LAST_WA_URL = "";
+    let LAST_WA_MSG = "";
 
     function getFirebaseDbUrl() {
       const cloudUrl = (typeof ONWAY_STORE !== "undefined" && ONWAY_STORE.getCloudConfig)
@@ -585,6 +740,256 @@
       const customMsg = (s.deliveryClosedMessage || "").trim();
       let closedMsg = customMsg || "خدمة التوصيل غير متاحة في الوقت الحالي، يمكنك الانتظار أو اختيار الاستلام من الفرع.";
       return { isAvailable, mode, startTime, endTime, hasRange, rangeText, closedMsg, storeOpen: storeSt.isOpen };
+    }
+
+    // ---- PAYMENT METHODS & LOCAL RECEIPT READER (NO IMAGE UPLOAD TO SITE) ----
+    function getEgyptNowFormatted() {
+      try {
+        return new Intl.DateTimeFormat("ar-EG", {
+          timeZone: "Africa/Cairo",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
+        }).format(new Date());
+      } catch (_) {
+        return new Date().toLocaleString("ar-EG");
+      }
+    }
+
+    function formatTimestampEgypt(ts) {
+      try {
+        return new Intl.DateTimeFormat("ar-EG", {
+          timeZone: "Africa/Cairo",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
+        }).format(new Date(ts));
+      } catch (_) {
+        return new Date(ts).toLocaleString("ar-EG");
+      }
+    }
+
+    function getAvailablePaymentMethods() {
+      const s = SETTINGS || {};
+      const methods = [{ id: "cash", label: "كاش عند الاستلام" }];
+      if (s.payInstapayEnabled === true && (s.payInstapayAccount || "").trim()) {
+        methods.push({
+          id: "instapay",
+          label: "إنستا باي",
+          dest: (s.payInstapayAccount || "").trim(),
+          holder: (s.payInstapayName || "").trim(),
+          link: (s.payInstapayLink || "").trim(),
+        });
+      }
+      if (s.payVodafoneEnabled === true && (s.payVodafoneNumber || "").trim()) {
+        methods.push({
+          id: "vodafone",
+          label: (s.payVodafoneLabel || "فودافون كاش").trim() || "فودافون كاش",
+          dest: (s.payVodafoneNumber || "").trim(),
+          holder: "",
+          link: "",
+        });
+      }
+      return methods;
+    }
+
+    function getPaymentReviewMsg() {
+      return ((SETTINGS && SETTINGS.payReviewMessage) || "").trim() || "انتظر، يتم مراجعة الدفع وتأكيد طلبك فور التحقق من التحويل";
+    }
+
+    function setPaymentMethod(methodId) {
+      const avail = getAvailablePaymentMethods();
+      const found = avail.find((m) => m.id === methodId);
+      PAYMENT_METHOD = found ? found.id : "cash";
+      if (PAYMENT_METHOD === "cash") {
+        TEMP_RECEIPT_FILE = null;
+        RECEIPT_SCAN_INFO = null;
+        const fi = document.getElementById("payReceiptFile");
+        if (fi) fi.value = "";
+        const st = document.getElementById("payOcrStatus");
+        if (st) { st.style.display = "none"; st.textContent = ""; }
+      }
+      updateCartUI();
+    }
+
+    function renderPaymentSection(total) {
+      const sec = document.getElementById("paymentMethodSection");
+      const grid = document.getElementById("payMethodsGrid");
+      const panel = document.getElementById("epayPanel");
+      const footNote = document.getElementById("paymentNoteFoot");
+      if (!sec || !grid || !panel) return;
+
+      const methods = getAvailablePaymentMethods();
+      if (methods.length <= 1) {
+        PAYMENT_METHOD = "cash";
+        sec.style.display = "none";
+        if (footNote) footNote.textContent = SETTINGS.paymentNote || "الدفع عند الاستلام · هنأكد معاك الطلب على واتساب";
+        return;
+      }
+
+      if (!methods.some((m) => m.id === PAYMENT_METHOD)) {
+        PAYMENT_METHOD = "cash";
+      }
+
+      sec.style.display = "block";
+      grid.innerHTML = methods.map((m) => `
+        <button type="button" class="pay-method-btn ${PAYMENT_METHOD === m.id ? "active" : ""}" onclick="setPaymentMethod('${m.id}')">
+          ${m.label}
+        </button>`).join("");
+
+      const activeM = methods.find((m) => m.id === PAYMENT_METHOD);
+      if (!activeM || activeM.id === "cash") {
+        panel.style.display = "none";
+        if (footNote) footNote.textContent = SETTINGS.paymentNote || "الدفع عند الاستلام · هنأكد معاك الطلب على واتساب";
+        return;
+      }
+
+      panel.style.display = "block";
+      const headerEl = document.getElementById("epayHeaderInfo");
+      const destEl = document.getElementById("epayDestValue");
+      const linkWrap = document.getElementById("epayLinkWrap");
+      const linkEl = document.getElementById("epayDirectLink");
+      const amtEl = document.getElementById("epayAmountDue");
+      const revEl = document.getElementById("epayReviewNotice");
+
+      if (activeM.id === "instapay") {
+        headerEl.textContent = activeM.holder ? `التحويل عبر إنستا باي (${activeM.holder}):` : "التحويل عبر إنستا باي إلى:";
+      } else {
+        headerEl.textContent = `التحويل عبر ${activeM.label} إلى الرقم:`;
+      }
+      destEl.textContent = activeM.dest;
+      if (activeM.link && /^https?:\/\//i.test(activeM.link)) {
+        linkWrap.style.display = "block";
+        linkEl.href = activeM.link;
+      } else {
+        linkWrap.style.display = "none";
+      }
+      amtEl.textContent = total + " ج.م";
+      const revMsg = getPaymentReviewMsg();
+      revEl.textContent = revMsg;
+      if (footNote) footNote.textContent = revMsg;
+    }
+
+    function copyEpayDestination() {
+      const val = (document.getElementById("epayDestValue").textContent || "").trim();
+      if (!val) return;
+      navigator.clipboard.writeText(val).then(
+        () => showToast(`تم نسخ ${val}`),
+        () => showToast(val)
+      );
+    }
+
+    function normalizeArabicDigits(str) {
+      const map = { "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
+      return String(str || "").replace(/[٠-٩]/g, (d) => map[d] || d);
+    }
+
+    function parseReceiptText(rawText) {
+      const text = normalizeArabicDigits(rawText || "");
+      const dateMatch = text.match(/\b(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}|\d{4}[\/\-\.]\d{1,2}[\/\-\.]\d{1,2}|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{2,4})\b/i);
+      const timeMatch = text.match(/\b(\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM|am|pm|ص|م)?)\b/);
+      const amtMatch = text.match(/(?:EGP|LE|ج\.?م|جنيه)\s*([\d,]+(?:\.\d{1,2})?)|([\d,]+(?:\.\d{1,2})?)\s*(?:EGP|LE|ج\.?م|جنيه)/i);
+      const refMatch = text.match(/(?:Ref|Reference|RRN|ID|المرجع|العملية)[^\dA-Za-z]{0,6}([A-Za-z0-9]{6,20})/i)
+        || text.match(/\b(\d{10,18})\b/);
+
+      return {
+        date: dateMatch ? dateMatch[1].trim() : "",
+        time: timeMatch ? timeMatch[1].trim() : "",
+        amount: amtMatch ? (amtMatch[1] || amtMatch[2] || "").trim() : "",
+        ref: refMatch ? refMatch[1].trim() : "",
+      };
+    }
+
+    function loadTesseractScript() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      if (window.__tessPromise) return window.__tessPromise;
+      window.__tessPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement("script");
+        sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+        sc.async = true;
+        sc.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error("OCR unavailable"));
+        sc.onerror = () => reject(new Error("OCR load failed"));
+        document.head.appendChild(sc);
+      });
+      return window.__tessPromise;
+    }
+
+    async function handleReceiptScan(e) {
+      const file = e.target.files && e.target.files[0];
+      const statusBox = document.getElementById("payOcrStatus");
+      TEMP_RECEIPT_FILE = file || null;
+      RECEIPT_SCAN_INFO = null;
+
+      if (!file) {
+        if (statusBox) { statusBox.style.display = "none"; statusBox.textContent = ""; }
+        return;
+      }
+
+      const fileDateStr = file.lastModified ? formatTimestampEgypt(file.lastModified) : getEgyptNowFormatted();
+      RECEIPT_SCAN_INFO = {
+        fileTime: fileDateStr,
+        date: "",
+        time: "",
+        amount: "",
+        ref: "",
+      };
+
+      if (statusBox) {
+        statusBox.style.display = "block";
+        statusBox.textContent = `جاري قراءة تاريخ ووقت الإيصال محلياً... (وقت الصورة: ${fileDateStr})`;
+      }
+
+      RECEIPT_SCANNING = true;
+      try {
+        const Tesseract = await Promise.race([
+          loadTesseractScript(),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000)),
+        ]);
+        const result = await Promise.race([
+          Tesseract.recognize(file, "eng+ara"),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 14000)),
+        ]);
+        const parsed = parseReceiptText((result && result.data && result.data.text) || "");
+        RECEIPT_SCAN_INFO = Object.assign({ fileTime: fileDateStr }, parsed);
+
+        const parts = [];
+        if (parsed.date) parts.push(`التاريخ: ${parsed.date}`);
+        if (parsed.time) parts.push(`الوقت: ${parsed.time}`);
+        if (parsed.amount) parts.push(`المبلغ: ${parsed.amount}`);
+        if (parsed.ref) parts.push(`المرجع: ${parsed.ref}`);
+
+        if (statusBox) {
+          statusBox.textContent = parts.length
+            ? `تمت قراءة الإيصال بنجاح — ${parts.join(" · ")}`
+            : `تم تجهيز الصورة (وقت الملف: ${fileDateStr}) — سيتم إرسال البيانات مع الطلب`;
+        }
+      } catch (_) {
+        if (statusBox) {
+          statusBox.textContent = `تم تجهيز الصورة (وقت الملف: ${fileDateStr}) — يرجى إرفاقها في شات واتساب`;
+        }
+      } finally {
+        RECEIPT_SCANNING = false;
+      }
+    }
+
+    function reopenLastWhatsApp() {
+      if (LAST_WA_URL) window.open(LAST_WA_URL, "_blank");
+    }
+
+    async function shareReceiptWithWhatsApp() {
+      if (!TEMP_RECEIPT_FILE || !navigator.share) return reopenLastWhatsApp();
+      try {
+        await navigator.share({
+          files: [TEMP_RECEIPT_FILE],
+          text: LAST_WA_MSG || "",
+        });
+      } catch (_) {}
     }
 
     function applySettingsToUI() {
@@ -1380,6 +1785,8 @@
       document.getElementById("sumSubtotal").textContent = subtotal + " ج.م";
       document.getElementById("sumDelivery").textContent = ORDER_MODE === "delivery" ? fee + " ج.م" : "مجاناً";
       document.getElementById("sumTotal").textContent = total + " ج.م";
+
+      renderPaymentSection(total);
     }
 
     function openCart() {
@@ -1398,13 +1805,41 @@
       document.getElementById("overlay").classList.remove("open");
       document.getElementById("customModal").classList.remove("open");
       document.getElementById("cartDrawer").classList.remove("open");
+      const ocm = document.getElementById("orderConfirmModal");
+      if (ocm) ocm.classList.remove("open");
+    }
+
+    function getActivePaymentLabel() {
+      const m = getAvailablePaymentMethods().find((x) => x.id === PAYMENT_METHOD);
+      return m ? m.label : "كاش عند الاستلام";
+    }
+
+    function buildReceiptSummaryText() {
+      if (!RECEIPT_SCAN_INFO) return "";
+      const parts = [];
+      if (RECEIPT_SCAN_INFO.date) parts.push(`تاريخ الإيصال: ${RECEIPT_SCAN_INFO.date}`);
+      if (RECEIPT_SCAN_INFO.time) parts.push(`وقت الإيصال: ${RECEIPT_SCAN_INFO.time}`);
+      if (RECEIPT_SCAN_INFO.amount) parts.push(`المبلغ المقروء: ${RECEIPT_SCAN_INFO.amount}`);
+      if (RECEIPT_SCAN_INFO.ref) parts.push(`مرجع العملية: ${RECEIPT_SCAN_INFO.ref}`);
+      if (!parts.length && RECEIPT_SCAN_INFO.fileTime) parts.push(`وقت الصورة: ${RECEIPT_SCAN_INFO.fileTime}`);
+      return parts.join(" · ");
     }
 
     function buildWhatsAppMessage(orderCode, cust) {
       const { subtotal, discount, couponCode, fee, total } = getCartTotals();
+      const payLabel = getActivePaymentLabel();
+      const nowStr = getEgyptNowFormatted();
       let msg = `*طلب جديد من موقع ON WAY – أسيوط*\n`;
       if (orderCode) msg += `*رقم الطلب:* #${orderCode}\n`;
+      msg += `*التاريخ والوقت:* ${nowStr}\n`;
       msg += `*نوع الطلب:* ${ORDER_MODE === "delivery" ? "توصيل (داخل مدينة أسيوط)" : "استلام من الفرع"}\n`;
+      msg += `*طريقة الدفع:* ${payLabel}\n`;
+      if (PAYMENT_METHOD !== "cash") {
+        msg += `*رقم التحويل / المحوّل منه:* ${cust.transferRef || ""}\n`;
+        const receiptSum = buildReceiptSummaryText();
+        if (receiptSum) msg += `*بيانات الإيصال (قراءة احتياطية):* ${receiptSum}\n`;
+        msg += `*مرفق التحويل:* سأقوم بإرفاق صورة سكرين شوت التحويل في هذه المحادثة\n`;
+      }
       msg += `━━━━━━━━━━━━━━\n`;
       CART.forEach((c, i) => {
         msg += `${i + 1}. *${c.nameAr}* × ${c.qty} = ${c.unitPrice * c.qty} ج.م\n`;
@@ -1420,7 +1855,11 @@
       msg += `*الموبايل:* ${cust.phone}\n`;
       if (ORDER_MODE === "delivery") msg += `*العنوان:* ${cust.address}\n`;
       if (cust.notes) msg += `*ملاحظات:* ${cust.notes}\n`;
-      msg += `\n_الدفع عند الاستلام · ON WAY Always on your way_`;
+      if (PAYMENT_METHOD !== "cash") {
+        msg += `\n_${getPaymentReviewMsg()} · ON WAY Always on your way_`;
+      } else {
+        msg += `\n_الدفع عند الاستلام · ON WAY Always on your way_`;
+      }
       return msg;
     }
 
@@ -1460,7 +1899,17 @@
         showToast("اكتب العنوان بالتفصيل داخل مدينة أسيوط");
         return null;
       }
-      return { name, phone, address, notes };
+      let transferRef = "";
+      if (PAYMENT_METHOD !== "cash") {
+        const refEl = document.getElementById("payTransferRef");
+        transferRef = refEl ? refEl.value.trim() : "";
+        if (!transferRef) {
+          showToast("اكتب رقم التحويل أو الرقم المحوّل منه لإتمام الطلب");
+          if (refEl) refEl.focus();
+          return null;
+        }
+      }
+      return { name, phone, address, notes, transferRef };
     }
 
     async function submitOrder() {
@@ -1479,13 +1928,22 @@
         ? ((cust.notes ? cust.notes + " | " : "") + `كود خصم: ${couponCode} (-${discount} ج.م)`)
         : cust.notes;
 
-      // Log order into Manager Analytics / Orders DB (Cloud + Local)
+      const payLabel = getActivePaymentLabel();
+      const receiptMeta = PAYMENT_METHOD !== "cash" ? buildReceiptSummaryText() : "";
+      const sentAtText = getEgyptNowFormatted();
+
+      // Log order into Manager Analytics / Orders DB (Cloud + Local — NO receipt image uploaded)
       const savedOrder = await ONWAY_STORE.createOrder({
         customerName: cust.name,
         customerPhone: cust.phone,
         customerAddress: ORDER_MODE === "delivery" ? cust.address : "استلام من الفرع – 150 شارع النيل",
         notes: finalNotes,
         mode: ORDER_MODE,
+        paymentMethod: PAYMENT_METHOD,
+        paymentMethodLabel: payLabel,
+        transferRef: PAYMENT_METHOD !== "cash" ? (cust.transferRef || "") : "",
+        receiptMeta: receiptMeta || "",
+        sentAtText,
         couponCode: discount > 0 ? couponCode : "",
         discount: discount || 0,
         items: CART.map((c) => ({
@@ -1526,11 +1984,34 @@
 
       const msg = buildWhatsAppMessage(savedOrder.orderCode, cust);
       const waNum = (SETTINGS.whatsappNumber || "201201111945").replace(/\D/g, "");
-      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, "_blank");
+      const waUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+      LAST_WA_URL = waUrl;
+      LAST_WA_MSG = msg;
+      window.open(waUrl, "_blank");
 
       btn.disabled = false;
       btn.textContent = "إرسال الطلب على واتساب";
-      showToast(`تم تسجيل الطلب #${savedOrder.orderCode} وفتح واتساب`);
+
+      if (PAYMENT_METHOD !== "cash") {
+        closeAllOverlays();
+        document.getElementById("ocOrderCode").textContent = `رقم الطلب: #${savedOrder.orderCode} · ${payLabel}`;
+        const revMsg = getPaymentReviewMsg();
+        document.getElementById("ocBody").innerHTML = `
+          <div class="epay-review-note" style="margin-top:0;margin-bottom:10px;font-size:13.5px;">${revMsg}</div>
+          <div>تم فتح محادثة واتساب برسالة طلبك وبيانات التحويل. برجاء <strong>إرفاق صورة سكرين شوت التحويل</strong> في شات واتساب عشان نراجع الدفع ونبدأ التحضير فوراً.</div>
+          ${receiptMeta ? `<div class="epay-ocr-box" style="margin-top:10px;">بيانات الإيصال المرسلة مع الرسالة: ${receiptMeta}</div>` : ""}`;
+        const shareBtn = document.getElementById("ocShareBtn");
+        const canShareFile = Boolean(
+          TEMP_RECEIPT_FILE &&
+          navigator.share &&
+          (!navigator.canShare || navigator.canShare({ files: [TEMP_RECEIPT_FILE] }))
+        );
+        shareBtn.style.display = canShareFile ? "block" : "none";
+        document.getElementById("overlay").classList.add("open");
+        document.getElementById("orderConfirmModal").classList.add("open");
+      } else {
+        showToast(`تم تسجيل الطلب #${savedOrder.orderCode} وفتح واتساب`);
+      }
     }
 
     function copyOrderText() {
