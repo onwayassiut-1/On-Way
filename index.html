@@ -2074,24 +2074,113 @@
     })();
   </script>
 
-  <!-- عداد زوار الموقع (ON WAY) -->
+  <!-- عداد زوار الموقع (ON WAY - مشاهدة واحدة لكل IP يومياً) -->
   <script>
-    (function trackSiteVisit() {
+    (async function trackSiteVisit() {
       try {
-        if (sessionStorage.getItem("onway_visit_logged")) return;
         const cloudUrl = (typeof ONWAY_STORE !== "undefined" && ONWAY_STORE.getCloudConfig)
           ? ONWAY_STORE.getCloudConfig().firebaseDbUrl : "";
         const dbUrl = (cloudUrl || (window.ONWAY_CONFIG && window.ONWAY_CONFIG.firebaseDbUrl) || "").replace(/\/+$/, "");
         if (!dbUrl) return;
-        const now = new Date();
-        const dayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-        fetch(`${dbUrl}/visits/${dayKey}.json`, {
-          method: "POST",
+
+        function getEgyptDayKey() {
+          try {
+            const parts = new Intl.DateTimeFormat("en-CA", {
+              timeZone: "Africa/Cairo",
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit",
+            }).formatToParts(new Date());
+            const y = (parts.find((p) => p.type === "year") || {}).value;
+            const m = (parts.find((p) => p.type === "month") || {}).value;
+            const d = (parts.find((p) => p.type === "day") || {}).value;
+            if (y && m && d) return `${y}-${m}-${d}`;
+          } catch (_) {}
+          const now = new Date();
+          return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        }
+
+        function hashVisitorKey(val) {
+          const s = "ONWAY_IP_V1::" + String(val || "").trim().toLowerCase();
+          let h1 = 0xdeadbeef ^ s.length, h2 = 0x41c6ce57 ^ s.length;
+          for (let i = 0; i < s.length; i++) {
+            const ch = s.charCodeAt(i);
+            h1 = Math.imul(h1 ^ ch, 2654435761);
+            h2 = Math.imul(h2 ^ ch, 1597334677);
+          }
+          h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+          h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+          return "ip_" + (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+        }
+
+        async function fetchWithTimeout(url, ms) {
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+          try {
+            return await fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+          } finally {
+            if (timer) clearTimeout(timer);
+          }
+        }
+
+        async function getVisitorIp() {
+          // 1. Cloudflare Pages built-in trace endpoint (same-origin, fast, zero CORS)
+          try {
+            const r = await fetchWithTimeout("/cdn-cgi/trace", 3500);
+            if (r.ok) {
+              const txt = await r.text();
+              const m = txt.match(/^ip=([^\s]+)/m);
+              if (m && m[1]) return m[1].trim();
+            }
+          } catch (_) {}
+
+          // 2. Fallback IP endpoints (e.g. if opened via GitHub Pages)
+          const endpoints = [
+            "https://api64.ipify.org?format=json",
+            "https://api.ipify.org?format=json"
+          ];
+          for (const ep of endpoints) {
+            try {
+              const r = await fetchWithTimeout(ep, 3500);
+              if (r.ok) {
+                const j = await r.json();
+                if (j && j.ip) return String(j.ip).trim();
+              }
+            } catch (_) {}
+          }
+          return "";
+        }
+
+        function getFallbackDeviceKey() {
+          try {
+            let uid = localStorage.getItem("onway_visitor_uid");
+            if (!uid) {
+              uid = "dev_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+              localStorage.setItem("onway_visitor_uid", uid);
+            }
+            return uid.replace(/[^a-zA-Z0-9_-]/g, "");
+          } catch (_) {
+            return "dev_anon";
+          }
+        }
+
+        const dayKey = getEgyptDayKey();
+        try {
+          if (localStorage.getItem("onway_visit_day") === dayKey) return;
+        } catch (_) {}
+
+        const ip = await getVisitorIp();
+        const visitorKey = ip ? hashVisitorKey(ip) : getFallbackDeviceKey();
+
+        // PUT with deterministic IP key guarantees strictly 1 visit per IP per day
+        const res = await fetch(`${dbUrl}/visits/${dayKey}/${visitorKey}.json`, {
+          method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(Date.now())
-        }).then((r) => {
-          if (r.ok) sessionStorage.setItem("onway_visit_logged", "1");
-        }).catch(() => {});
+        });
+        if (res.ok) {
+          try { localStorage.setItem("onway_visit_day", dayKey); } catch (_) {}
+        }
       } catch (_) {}
     })();
   </script>
